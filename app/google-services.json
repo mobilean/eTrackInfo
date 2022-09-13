@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "802077293145",
+    "project_id": "eidinfo",
+    "storage_bucket": "eidinfo.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:802077293145:android:189f5769fc4b87168d8f48",
+        "android_client_info": {
+          "package_name": "com.demo.eidinfo"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "802077293145-4q9ulmi4ul9giqs5mqls9e417iuqqpqb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDTFCRvCqYvYwn3heMBRNo1HXuXpqT0PoY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "802077293145-4q9ulmi4ul9giqs5mqls9e417iuqqpqb.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

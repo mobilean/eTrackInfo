@@ -1,0 +1,107 @@
+<resources>
+    <string name="app_name">eIDinfo</string>
+    <string name="appbar_scrolling_view_behavior">2</string>
+    <string name="nav_header_desc">raviramsen</string>
+    <string name="nav_header_title">hello</string>
+    <string name="nav_header_subtitle">hi</string>
+
+    <string name="navigation_drawer_open">Open navigation drawer</string>
+    <string name="navigation_drawer_close">Close navigation drawer</string>
+
+    <string name="menu_attendance">Get Attendance</string>
+    <string name="menu_shift">View Shift</string>
+    <string name="menu_leave_balance">View Leave Balance</string>
+    <string name="menu_leave">Leave</string>
+    <string name="menu_apply_leave">Apply Leave</string>
+    <string name="menu_payroll_slip">View Payroll Slip</string>
+    <string name="menu_make_a_complaint">Make a complaint</string>
+    <string name="menu_log_out">Log out</string>
+
+    <string name="header_name_en">eIDinfo - Time Attendance</string>
+    <string name="timing">Swipe check-in to mark Attendance</string>
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="sign_in">Sign In</string>
+    <string name="attendance">Attendance</string>
+    <string name="leaves">Leaves</string>
+    <string name="sign_incode">Login with QR Code</string>
+
+
+    <string name="applyleave">Apply Leave</string>
+
+    <string name="order_status">Order Status</string>
+
+    <string name="leave_prompt">Leave Type</string>
+    <string-array name="leave_arrays">
+        <item>Leave Type</item>
+        <item>Annual Leave</item>
+        <item>Sick Leave</item>
+        <item>Maternal Leave</item>
+        <item>Paternal Leave</item>
+        <item>Casual Leave</item>
+    </string-array>
+
+    <string name="country_prompt">Choose a country</string>
+
+    <string name="leavetype_prompt">Select Leave Type</string>
+
+    <string-array name="country_arrays">
+        <item>Select Month</item>
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
+
+    <string name="leave_start_time_prompt">Start Time</string>
+    <string-array name="leave_start_time_array">
+        <!--  <item>Start Time</item>-->
+        <item>Leave starts in First Half</item>
+        <item>Leave starts in Second Half</item>
+    </string-array>
+    <string name="leave_end_time_prompt">End Time</string>
+    <string name="ok_dob">Ok</string>
+    <string name="cancel_dob">cancel</string>
+    <string-array name="leave_end_time_array">
+        <!--  <item>Start Time</item>-->
+        <item>Leave ends with First Half</item>
+        <item>Leave ends with Second Half</item>
+    </string-array>
+
+    <string name="orgblogs">Org Blogs</string>
+    <string name="orgapps">Org Apps</string>
+    <string name="complain">Complaints</string>
+    <string name="msgs">Messages</string>
+    <string name="mypoints">My Points</string>
+    <string name="myjd">My Job Description</string>
+    <string name="mydocs">My Documents</string>
+    <string name="myassets">My Assets</string>
+    <string name="myleaves">My Leaves</string>
+    <string name="myslips">My Payslip</string>
+    <string name="myshift">My Shift Schedule</string>
+    <string name="shop_order">My Orders</string>
+    <string name="shop">Shop</string>
+    <string name="training">Training</string>
+
+    <string name="desig">Designation</string>
+    <string name="depart">Department</string>
+    <string name="gender">Gender</string>
+    <string name="dob">DOB</string>
+    <string name="loc">Location</string>
+    <string name="tzone">Timezone</string>
+
+    <string name="simple_image_view">simple_image_view</string>
+
+    <string name="qr_code">qr_code</string>
+    <string name="access_msg">Use this Access Code for office entry</string>
+    <string name="outdoor">Add Outdoor Entry</string>
+
+</resources>

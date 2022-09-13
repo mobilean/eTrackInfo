@@ -1,0 +1,257 @@
+package com.demo.eidinfo;
+
+import android.content.SharedPreferences;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Spinner;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import com.demo.eidinfo.api.ApiClient;
+import com.demo.eidinfo.api.ApiInterface;
+import com.demo.eidinfo.model.AddLeave;
+import com.demo.eidinfo.model.LeaveResponse;
+import com.demo.eidinfo.model.LeaveType;
+import com.wdullaer.materialdatetimepicker.date.DatePickerDialog;
+import com.wdullaer.materialdatetimepicker.time.TimePickerDialog;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.List;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+public class AddAddOnEntry extends Fragment implements DatePickerDialog.OnDateSetListener, TimePickerDialog.OnTimeSetListener {
+    ApiInterface apiInterface;
+    Spinner spinnerLeaveType;
+    List<LeaveType> leaveTypeList;
+    String leaveTypeId = "";
+    TextView text_travelDate, text_fromTime, text_toTime;
+    EditText edt_travelReason, edt_travelPlace, text_desc;
+    Button btn_Submit;
+    String dateSelection = "fromDate";
+    SharedPreferences sharedPreferences;
+    String user_id, applicationDate, startime, endtime, companyId, tenantId;
+    private Calendar calendar;
+    private SimpleDateFormat dateFormat;
+    TimePickerDialog timePickerDialog;
+    private String todaysDate;
+
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        final View view = inflater.inflate(R.layout.layout_add_addon, container, false);
+
+
+        edt_travelPlace = view.findViewById(R.id.edt_travelPlace);
+        text_travelDate = view.findViewById(R.id.text_travelDate);
+        text_fromTime = view.findViewById(R.id.text_fromTime);
+        text_toTime = view.findViewById(R.id.text_toTime);
+        edt_travelReason = view.findViewById(R.id.edt_travelReason);
+        text_desc = view.findViewById(R.id.text_desc);
+        btn_Submit = view.findViewById(R.id.btn_Submit);
+
+
+        sharedPreferences = getActivity().getSharedPreferences(AppURLs.PREFS_NAME, 0); // 0 - for private mode
+        user_id = sharedPreferences.getString("user_id", "");
+        companyId = sharedPreferences.getString("companyId", "");
+        tenantId = sharedPreferences.getString("tenantId", "");
+        Log.e("user_id ", "111111" + user_id);
+        calendar = Calendar.getInstance();
+        dateFormat = new SimpleDateFormat("MM/dd/yyyy");
+        todaysDate = dateFormat.format(calendar.getTime());
+
+        Log.e("Todays Date ", "" + todaysDate);
+        applicationDate = todaysDate;
+        apiInterface = ApiClient.getClient().create(ApiInterface.class);
+
+
+        text_fromTime.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dateSelection = "fromTime";
+                Calendar now = Calendar.getInstance();
+                TimePickerDialog timePickerDialog = TimePickerDialog.newInstance(AddAddOnEntry.this, now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), false);
+                timePickerDialog.show(getFragmentManager(), "TimePickerDialog");
+            }
+        });
+        text_toTime.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dateSelection = "toTime";
+                Calendar now = Calendar.getInstance();
+                TimePickerDialog timePickerDialog = TimePickerDialog.newInstance(AddAddOnEntry.this, now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), false);
+                timePickerDialog.show(getFragmentManager(), "TimePickerDialog");
+            }
+        });
+        btn_Submit.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                postAddOnEntry();
+            }
+        });
+
+        text_travelDate.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+
+                Calendar now = Calendar.getInstance();
+                //  now.add(Calendar.DATE, -1);
+                DatePickerDialog dpd = DatePickerDialog.newInstance(AddAddOnEntry.this, now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH));
+                // dpd.setMinDate(now.getTimeInMillis());
+                dpd.show(getFragmentManager(), "Datepickerdialog");
+            }
+        });
+        /*text_todate.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dateSelection = "toDate";
+                Calendar now = Calendar.getInstance();
+                DatePickerDialog dpd = DatePickerDialog.newInstance(AddAddOnEntry.this, now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH));
+                dpd.show(getFragmentManager(), "Datepickerdialog");
+            }
+        });*/
+
+        return view;
+    }
+
+    private void postAddOnEntry() {
+
+        /*Log.e("Todays Date ",""+0);
+        Log.e("user_id ",""+user_id);
+        Log.e("leaveTypeId ",""+leaveTypeId);
+        Log.e("text_fromdate ",""+text_fromdate.getText().toString());
+        Log.e("todaysDate ",""+todaysDate);
+        Log.e("Duration ",""+1);
+        Log.e("rsn ",""+edt_reason.getText().toString());
+        Log.e("isLOssof ",""+1);*/
+        if (edt_travelPlace.getText().length() > 0) {
+            if (text_travelDate.getText().length() > 0) {
+                if (text_fromTime.getText().length() > 0) {
+                    if (edt_travelReason.getText().length() > 0) {
+                        if (text_desc.getText().length() > 0) {
+
+                            Call<LeaveResponse> call = apiInterface.postAddOnEntry(user_id, edt_travelPlace.getText().toString(), text_travelDate.getText().toString(), edt_travelReason.getText().toString(),
+                                    text_desc.getText().toString(), text_fromTime.getText().toString(), text_toTime.getText().toString(), "0");
+                            call.enqueue(new Callback<LeaveResponse>() {
+                                @Override
+                                public void onResponse(Call<LeaveResponse> call, Response<LeaveResponse> response) {
+
+                                    Log.e("REsponse ", "e " + response.body().getStatus());
+                                    if(response.body().getStatus()) {
+                                        Toast.makeText(getActivity(), "Added Successfully..!!!", Toast.LENGTH_SHORT).show();
+                                        edt_travelPlace.setText("");
+                                        text_travelDate.setText("");
+                                        text_fromTime.setText("");
+                                        text_toTime.setText("");
+                                        edt_travelReason.setText("");
+                                        text_desc.setText("");
+                                    }else{
+                                        Toast.makeText(getActivity(), "Please try after sometime..!!!", Toast.LENGTH_SHORT).show();
+                                    }
+                                }
+
+                                @Override
+                                public void onFailure(Call<LeaveResponse> call, Throwable t) {
+                                    Log.i("FeedError", "Error: " + t.toString());
+                                }
+
+                            });
+                        } else {
+                            Toast.makeText(getActivity(), "Please enter travel place.", Toast.LENGTH_SHORT).show();
+                        }
+                    } else {
+                        Toast.makeText(getActivity(), "Please select date.", Toast.LENGTH_SHORT).show();
+                    }
+                } else {
+                    Toast.makeText(getActivity(), "Please select time.", Toast.LENGTH_SHORT).show();
+                }
+            } else {
+                Toast.makeText(getActivity(), "Please enter travel reason.", Toast.LENGTH_SHORT).show();
+            }
+        } else {
+            Toast.makeText(getActivity(), "Please enter description.", Toast.LENGTH_SHORT).show();
+        }
+
+    }
+
+
+    @Override
+    public void onDateSet(DatePickerDialog view, int year, int monthOfYear, int dayOfMonth) {
+
+        int month = monthOfYear + 1;
+        String fm = "" + month;
+        String fd = "" + dayOfMonth;
+        if (month < 10) {
+            fm = "0" + month;
+        }
+        if (dayOfMonth < 10) {
+            fd = "0" + dayOfMonth;
+        }
+
+
+        String date = fm + "/" + fd + "/" + year;
+
+        text_travelDate.setText(date);
+
+    }
+
+    @Override
+    public void onTimeSet(TimePickerDialog view, int hourOfDay, int minute, int second) {
+        String time;/* = "Time: "+hourOfDay+"h"+minute+"m"+second;*/
+
+        if (hourOfDay == 0) {
+            if (minute < 10) {
+                time = "" + (hourOfDay + 12) + " : 0" + minute + " am";
+
+            } else {
+                time = "" + (hourOfDay + 12) + " : " + minute + " am";
+
+            }
+        } else if (hourOfDay > 12) {
+            if (minute < 10) {
+                time = "" + (hourOfDay - 12) + " : 0" + minute + " pm";
+
+            } else {
+                time = "" + (hourOfDay - 12) + " : " + minute + " pm";
+
+            }
+        } else if (hourOfDay == 12) {
+            if (minute < 10) {
+                time = "" + (hourOfDay) + " : 0" + minute + " pm";
+
+            } else {
+                time = "" + (hourOfDay) + " : " + minute + " pm";
+
+            }
+        } else {
+            if (minute < 10) {
+                time = "" + (hourOfDay) + " : " + minute + " am";
+
+            } else {
+                time = "" + (hourOfDay) + " : " + minute + " am";
+
+            }
+        }
+
+        if (dateSelection.equals("fromTime")) {
+            text_fromTime.setText(time);
+        } else if (dateSelection.equals("toTime")) {
+            text_toTime.setText(time);
+        }
+
+    }
+}

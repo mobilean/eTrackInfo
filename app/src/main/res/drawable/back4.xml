@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:color="#306d85"
+    tools:ignore="NewApi">
+    <item>
+        <shape xmlns:android="http://schemas.android.com/apk/res/android">
+            <corners android:radius="1dp" />
+            <gradient
+                android:endColor="@color/colorblue"
+                android:startColor="#00b7ff"
+                android:centerColor="#2fbdf5"
+                ></gradient>
+        </shape>
+    </item>
+</ripple>

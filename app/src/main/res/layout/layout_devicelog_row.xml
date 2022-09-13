@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:elevation="30dp"
+    app:cardCornerRadius="3dp">
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/linear_spinner">
+
+        <LinearLayout
+            android:id="@+id/table_heading_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/grey"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/text_name"
+                android:layout_width="150dp"
+                android:layout_height="wrap_content"
+                android:layout_margin="1dp"
+                android:background="@color/white"
+                android:gravity="center"
+                android:text="Emp Name"
+                android:textAlignment="center"
+                android:textColor="@color/black"
+                android:textSize="13dp"
+                android:padding="5dp"/>
+            <TextView
+                android:id="@+id/text_empid"
+                android:layout_width="100dp"
+                android:layout_height="wrap_content"
+                android:layout_margin="1dp"
+                android:background="@color/white"
+                android:padding="5dp"
+                android:text="Emp No"
+                android:textAlignment="center"
+                android:textColor="@color/black"
+                android:textSize="13dp" />
+            <TextView
+
+                android:id="@+id/textDeviceAcctId"
+                android:layout_width="100dp"
+                android:layout_height="wrap_content"
+                android:layout_margin="1dp"
+                android:background="@color/white"
+                android:text="Day"
+                android:textAlignment="center"
+                android:textColor="@color/black"
+                android:textSize="13dp"
+                android:padding="5dp"/>
+
+            <TextView
+                android:id="@+id/text_accessCardNo"
+                android:layout_width="100dp"
+                android:layout_height="wrap_content"
+                android:layout_margin="1dp"
+                android:background="@color/white"
+                android:text="Date"
+                android:textAlignment="center"
+                android:textColor="@color/black"
+                android:textSize="13dp"
+                android:padding="5dp"/>
+
+            <TextView
+                android:id="@+id/textpunchDate"
+                android:layout_width="100dp"
+                android:layout_height="wrap_content"
+                android:layout_margin="1dp"
+                android:layout_weight="1"
+                android:background="@color/white"
+                android:text="Shift"
+                android:textAlignment="center"
+                android:textColor="@color/black"
+                android:textSize="13dp"
+                android:padding="5dp"/>
+            <TextView
+                android:id="@+id/textPunchTime"
+                android:layout_width="100dp"
+                android:layout_height="wrap_content"
+                android:layout_margin="1dp"
+                android:layout_weight="1"
+                android:background="@color/white"
+                android:text="Shift"
+                android:textAlignment="center"
+                android:textColor="@color/black"
+                android:textSize="13dp"
+                android:padding="5dp"/>
+
+        </LinearLayout>
+    </HorizontalScrollView>
+
+</androidx.cardview.widget.CardView>

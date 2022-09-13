@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DesignSurface">
+    <option name="filePathToZoomLevelMap">
+      <map>
+        <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/layout/activity_image_preview.xml" value="0.1875" />
+        <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/layout/activity_login.xml" value="0.1875" />
+        <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/layout/fragment_one.xml" value="0.13900273224043716" />
+        <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/layout/layout_enter_code_dailog.xml" value="0.1875" />
+        <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/layout/layout_remark_dialog.xml" value="0.1875" />
+      </map>
+    </option>
+  </component>
+  <component name="ProjectRootManager" version="2" languageLevel="JDK_11" default="true" project-jdk-name="11" project-jdk-type="JavaSDK" />
+</project>
