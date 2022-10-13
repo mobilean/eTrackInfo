@@ -11,7 +11,7 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 public class ApiClient {
     private static Retrofit retrofit = null;
-    public static final String BASE_URL = "http://103.240.91.206/attendance_api/";
+    public static final String BASE_URL = "http://103.240.91.206/testattendance_api/";
     public static Retrofit getClient() {
 
 

@@ -2,14 +2,11 @@ package com.demo.eidinfo;
 
 import android.content.SharedPreferences;
 import android.graphics.Rect;
-import android.net.ParseException;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -21,34 +18,23 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
 
-import com.android.volley.AuthFailureError;
-import com.android.volley.Request;
-import com.android.volley.RequestQueue;
-import com.android.volley.RetryPolicy;
-import com.android.volley.VolleyError;
-import com.android.volley.toolbox.StringRequest;
-import com.android.volley.toolbox.Volley;
 import com.demo.eidinfo.adapter.AttendanceAdapter;
 import com.demo.eidinfo.api.ApiClient;
 import com.demo.eidinfo.api.ApiInterface;
-import com.demo.eidinfo.model.AddLeave;
-import com.demo.eidinfo.model.DailyAttendance;
-import com.demo.eidinfo.model.LeaveType;
+import com.demo.eidinfo.model.AttendaceData;
+import com.demo.eidinfo.model.AttendanceVmlist;
 import com.wdullaer.materialdatetimepicker.date.DatePickerDialog;
 
 import org.json.JSONArray;
 
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
-import static com.demo.eidinfo.api.AppURLs.PREFS_NAME;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class ItemTwoFragment extends Fragment implements DatePickerDialog.OnDateSetListener {
     ProgressBar progressBar;
@@ -174,26 +160,32 @@ public class ItemTwoFragment extends Fragment implements DatePickerDialog.OnDate
         Log.e("Todays Date ",""+text_fromdate.getText().toString());
         Log.e("user_id ",""+user_id);
         Log.e("leaveTypeId ",""+text_todate.getText().toString());
-        Call<List<DailyAttendance>> call = apiInterface.getAttendance(text_fromdate.getText().toString(),text_todate.getText().toString(),user_id);
-        call.enqueue(new Callback<List<DailyAttendance>>() {
+        Call<AttendaceData> call = apiInterface.getAttendance(text_fromdate.getText().toString(),text_todate.getText().toString(),user_id);
+        call.enqueue(new Callback<AttendaceData>() {
             @Override
-            public void onResponse(Call<List<DailyAttendance>> call, Response<List<DailyAttendance>> response) {
-
-                Log.e("REsponse ","e "+response.body().size());
-                if(response.body().size()>0) {
-                    List<DailyAttendance> dailyAttendances = response.body();
+            public void onResponse(Call<AttendaceData> call, Response<AttendaceData> response) {
+                progressBar.setVisibility(View.GONE);
+               //
+                //
+                // Log.e("REsponse ","e "+response.body().size());
+                assert response.body() != null;
+                if(response.body().getStatus()) {
+                    AttendaceData attendaceData = response.body();
+                    List<AttendanceVmlist> attendanceVmlists = attendaceData.getData();
                     progressBar.setVisibility(View.GONE);
                     layout.setVisibility(View.VISIBLE);
-                    attendanceAdapter = new AttendanceAdapter(getActivity(), dailyAttendances);
+                    attendanceAdapter = new AttendanceAdapter(getActivity(), attendanceVmlists);
                     recyclerView.setAdapter(attendanceAdapter);
                     attendanceAdapter.notifyDataSetChanged();
                 }else{
-                    layout.setVisibility(View.GONE);
+                    progressBar.setVisibility(View.GONE);
+                    Toast.makeText(getActivity(), "Please try again later.", Toast.LENGTH_SHORT).show();
                 }
+
             }
 
             @Override
-            public void onFailure(Call<List<DailyAttendance>> call, Throwable t) {
+            public void onFailure(Call<AttendaceData> call, Throwable t) {
                 Log.i("FeedError", "Error: " + t.toString());
                 progressBar.setVisibility(View.GONE);
             }

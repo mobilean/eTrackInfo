@@ -1,6 +1,6 @@
 package com.demo.eidinfo.model;
 
-public class LeaveSummary {
+public class Leavesummarylist {
     private Double EligibleLeaves;
 
     private String LName;

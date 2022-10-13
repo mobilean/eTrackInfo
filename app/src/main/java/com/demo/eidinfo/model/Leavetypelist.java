@@ -1,6 +1,6 @@
 package com.demo.eidinfo.model;
 
-public class LeaveType {
+public class Leavetypelist {
     private String Status;
 
     private String StartDate;

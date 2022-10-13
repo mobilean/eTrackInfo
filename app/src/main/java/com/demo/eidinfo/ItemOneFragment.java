@@ -392,7 +392,7 @@ public class ItemOneFragment extends Fragment implements LocationListener {
         btn_deviceopen = view.findViewById(R.id.btn_deviceopen);
         spn_devices = view.findViewById(R.id.spn_devices);
         btn_deviceclose = view.findViewById(R.id.btn_deviceclose);
-
+        getDeviceList(user_id);
         txt_birthdayDays.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -402,7 +402,7 @@ public class ItemOneFragment extends Fragment implements LocationListener {
                 transaction2.commit();
             }
         });
-        getDeviceList(user_id);
+
         getDashboardData(user_id);
         getLeaveStatus(user_id);
 
@@ -751,37 +751,42 @@ public class ItemOneFragment extends Fragment implements LocationListener {
         call.enqueue(new Callback<LeaveSummarymain>() {
             @Override
             public void onResponse(Call<LeaveSummarymain> call, retrofit2.Response<LeaveSummarymain> response) {
+//                Log.e("REsponse ", "leavese " + response.body().getData().size());
 
-                if (response.body().getStatus()) {
                     Log.e("REsponse ", "leavese " + response.body());
-                    Double ltaken = 0.0, lEligible = 0.0, tBalance = 0.0;
-                    try {
-                        for (int i = 0; i < response.body().getData().size(); i++) {
-                            ltaken = ltaken + response.body().getData().get(i).getLeavesTaken();
-                            lEligible = lEligible + response.body().getData().get(i).getEligibleLeaves();
-                            tBalance = tBalance + response.body().getData().get(i).getLeaveBalance();
-                        }
-
-                        Log.e("Taken " + ltaken + " elegible " + lEligible, "Balanced " + tBalance);
-
-                        txt_takenLeaves.setText("" + ltaken);
-                        txt_eleigibleLeavs.setText("" + lEligible);
-                        txt_balanceLeaves.setText("" + tBalance);
-
-                        leavLayout.setOnClickListener(new View.OnClickListener() {
-                            @Override
-                            public void onClick(View view) {
-                                Fragment fragment = new LeaveStatusSummeryFragment();
-                                FragmentTransaction transaction = getActivity().getSupportFragmentManager().beginTransaction();
-                                transaction.replace(R.id.frame_layout, fragment);
-                                transaction.commit();
+                    if(response.body().getStatus()) {
+                        Double ltaken = 0.0, lEligible = 0.0, tBalance = 0.0;
+                        try {
+                            for (int i = 0; i < response.body().getData().size(); i++) {
+                                ltaken = ltaken + response.body().getData().get(i).getLeavesTaken();
+                                lEligible = lEligible + response.body().getData().get(i).getEligibleLeaves();
+                                tBalance = tBalance + response.body().getData().get(i).getLeaveBalance();
                             }
-                        });
-                    } catch (Exception ex) {
-                        ex.printStackTrace();
-                    }
-                }
 
+                            Log.e("Taken " + ltaken + " elegible " + lEligible, "Balanced " + tBalance);
+
+                            txt_takenLeaves.setText("" + ltaken);
+                            txt_eleigibleLeavs.setText("" + lEligible);
+                            txt_balanceLeaves.setText("" + tBalance);
+
+                            leavLayout.setOnClickListener(new View.OnClickListener() {
+                                @Override
+                                public void onClick(View view) {
+                                    Fragment fragment = new LeaveStatusSummeryFragment();
+                                    FragmentTransaction transaction = getActivity().getSupportFragmentManager().beginTransaction();
+                                    transaction.replace(R.id.frame_layout, fragment);
+                                    transaction.commit();
+                                }
+                            });
+                        } catch (Exception ex) {
+                            ex.printStackTrace();
+                        }
+                    }else{
+                        txt_takenLeaves.setText("0");
+                        txt_eleigibleLeavs.setText("0");
+                        txt_balanceLeaves.setText("0");
+                        Toast.makeText(getActivity(), "Try after some time.", Toast.LENGTH_SHORT).show();
+                    }
 
             }
 

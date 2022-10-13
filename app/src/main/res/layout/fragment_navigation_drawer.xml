@@ -694,7 +694,7 @@
                         android:layout_height="25dp"
                         android:layout_gravity="center"
                         android:layout_weight="2"
-                        android:src="@drawable/my_assets" />
+                        android:src="@drawable/home_n" />
 
                     <TextView
                         android:id="@+id/text_home"
@@ -723,7 +723,7 @@
                         android:layout_height="25dp"
                         android:layout_gravity="center"
                         android:layout_weight="2"
-                        android:src="@drawable/access_code" />
+                        android:src="@drawable/responsive" />
 
                     <TextView
                         android:id="@+id/textDeviceLog"
@@ -753,7 +753,7 @@
                         android:layout_height="25dp"
                         android:layout_gravity="center"
                         android:layout_weight="2"
-                        android:src="@drawable/mail" />
+                        android:src="@drawable/_n" />
 
                     <TextView
                         android:id="@+id/textBasicAttendance"
@@ -782,7 +782,7 @@
                         android:layout_height="25dp"
                         android:layout_gravity="center"
                         android:layout_weight="2"
-                        android:src="@drawable/mail" />
+                        android:src="@drawable/menu" />
 
                     <TextView
                         android:id="@+id/txt_holiday"

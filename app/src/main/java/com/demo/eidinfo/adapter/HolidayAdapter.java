@@ -10,8 +10,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.demo.eidinfo.R;
-import com.demo.eidinfo.model.BirthdayList;
-import com.demo.eidinfo.model.DailyAttendance;
+import com.demo.eidinfo.model.AttendanceVmlist;
 import com.demo.eidinfo.model.HolidayData;
 
 import java.text.ParseException;
@@ -32,7 +31,7 @@ public class HolidayAdapter extends RecyclerView.Adapter<HolidayAdapter.ViewHold
     String mOldMenu;
     String mMenu;
     RecyclerView recyclerView;
-    DailyAttendance dailyAttendance;
+    AttendanceVmlist attendanceVmlist;
     String categoryId, CategoryName;
     String link = "http://demo.cdicloud.in/wish/storage/services/";
     String name, address, mobileNo, date, time, amount, mode, status, dcharge, trasnId;

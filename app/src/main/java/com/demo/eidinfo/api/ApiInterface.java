@@ -3,20 +3,20 @@ package com.demo.eidinfo.api;
 import com.demo.eidinfo.Admin.Model.AdminDashboard;
 import com.demo.eidinfo.Admin.Model.Company;
 import com.demo.eidinfo.model.AnotherLogin;
+import com.demo.eidinfo.model.AttendaceData;
 import com.demo.eidinfo.model.BasicAttendance;
-import com.demo.eidinfo.model.DailyAttendance;
 import com.demo.eidinfo.model.Dashboard;
 import com.demo.eidinfo.model.DeviceLog;
+import com.demo.eidinfo.model.DeviceMain;
 import com.demo.eidinfo.model.DoorStatus;
 import com.demo.eidinfo.model.Holiday;
 import com.demo.eidinfo.model.LeaveHistory;
 import com.demo.eidinfo.model.LeaveResponse;
 import com.demo.eidinfo.model.LeaveSummarymain;
-import com.demo.eidinfo.model.LeaveType;
+import com.demo.eidinfo.model.LeaveTypeMain;
 import com.demo.eidinfo.model.LoginNew;
 import com.demo.eidinfo.model.LoginWithCode;
 import com.demo.eidinfo.model.OdStatus;
-import com.demo.eidinfo.model.DeviceMain;
 
 import java.util.List;
 import java.util.Map;
@@ -32,7 +32,7 @@ import retrofit2.http.Query;
 public interface ApiInterface {
 
     @GET("api/Leaves/GetLeaveTypes")
-    Call<List<LeaveType>> getLeaveType(@Query("companyId") String companyId, @Query("tenantId") String tenantId);
+    Call<LeaveTypeMain> getLeaveType(@Query("companyId") String companyId, @Query("tenantId") String tenantId);
 
     @GET("api/LoginServiceNew/LoginSuccess")
     Call<AnotherLogin> loginActivity(@Query("userName") String userName, @Query("empId") String empId, @Query("deviceId") String deviceId, @Query("fcmKey") String fcmKey);
@@ -48,11 +48,11 @@ public interface ApiInterface {
 
 
     @GET("api/AttendanceService/GetAttendance")
-    Call<List<DailyAttendance>> getAttendance(@Query("fromDate") String fromDate, @Query("toDate") String toDate, @Query("EmpId") String EmpId);
+    Call<AttendaceData> getAttendance(@Query("fromDate") String fromDate, @Query("toDate") String toDate, @Query("EmpId") String EmpId);
 
     @FormUrlEncoded
     @POST("api/OD/AddODEntry")
-    Call<LeaveResponse> postAddOnEntry(@Field("EmployeeId") String EmployeeId, @Field("TravelPlace") String TravelPlace, @Field("TravelDate") String TravelDate,
+    Call<LeaveResponse> postAddOnEntry(@Field("EmployeeId") String EmployeeId, @Field("TravelPlace") String TravelPlace, @Field("FromDate") String FromDate,@Field("ToDate") String ToDate,
                                        @Field("TravelReason") String TravelReason, @Field("Description") String Description, @Field("FromTime") String FromTime,
                                        @Field("ToTime") String ToTime, @Field("OddId") String OddId);
 
@@ -101,6 +101,9 @@ public interface ApiInterface {
 
     @GET("api/Dashboard/GetCompanyList")
     Call<Company> getCompanyData(@Query("tenantId") String tenantId);
+
+  /*   @GET("api/Dashboard/GetCompanyListByCompanyId")
+    Call<Company> getCompanyData(@Query("companyId") String tenantId);*/
 
     @GET("api/Dashboard/AdminDashboard")
     Call<AdminDashboard> getAdminDashboard(@Query("companyId") String companyId, @Query("dateTime") String dateTime);

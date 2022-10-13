@@ -1,6 +1,6 @@
 package com.demo.eidinfo.Admin.Model;
 
-public class CompanyData {
+public class companyList {
     private String Status;
 
     private String Email;

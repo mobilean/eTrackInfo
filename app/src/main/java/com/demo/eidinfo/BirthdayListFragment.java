@@ -7,32 +7,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.Spinner;
-import android.widget.TextView;
-import android.widget.Toast;
-
-import com.demo.eidinfo.AddLavesFragment;
-import com.demo.eidinfo.AppURLs;
-import com.demo.eidinfo.R;
-import com.demo.eidinfo.adapter.AttendanceAdapter;
-import com.demo.eidinfo.adapter.BirthdayListAdapter;
-import com.demo.eidinfo.api.ApiClient;
-import com.demo.eidinfo.api.ApiInterface;
-import com.demo.eidinfo.model.AddLeave;
-import com.demo.eidinfo.model.BirthdayList;
-import com.demo.eidinfo.model.DailyAttendance;
-import com.demo.eidinfo.model.Dashboard;
-import com.demo.eidinfo.model.LeaveType;
-import com.wdullaer.materialdatetimepicker.date.DatePickerDialog;
-
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.List;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -40,9 +15,19 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.demo.eidinfo.adapter.BirthdayListAdapter;
+import com.demo.eidinfo.api.ApiClient;
+import com.demo.eidinfo.api.ApiInterface;
+import com.demo.eidinfo.model.BirthdayList;
+import com.demo.eidinfo.model.Dashboard;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.List;
+
 import retrofit2.Call;
 import retrofit2.Callback;
-import retrofit2.Response;
 
 public class BirthdayListFragment extends Fragment {
     ApiInterface apiInterface;

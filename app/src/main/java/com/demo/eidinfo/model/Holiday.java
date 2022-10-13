@@ -1,20 +1,23 @@
 package com.demo.eidinfo.model;
 
+import com.google.gson.annotations.SerializedName;
+
 import java.util.List;
 
 public class Holiday {
-    private String Status;
+    private Boolean Status;
 
     private String Message;
 
+    @SerializedName("Data")
     private List<HolidayData> Data;
 
-    public String getStatus ()
+    public boolean getStatus ()
     {
         return Status;
     }
 
-    public void setStatus (String Status)
+    public void setStatus (Boolean Status)
     {
         this.Status = Status;
     }

@@ -1,6 +1,6 @@
 package com.demo.eidinfo.model;
 
-public class DailyAttendance {
+public class AttendanceVmlist {
     private String PunchTime;
 
     private String AttendanceId;

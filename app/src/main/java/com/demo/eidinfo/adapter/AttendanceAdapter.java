@@ -2,7 +2,6 @@ package com.demo.eidinfo.adapter;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.content.Intent;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -10,21 +9,18 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import com.demo.eidinfo.R;
-import com.demo.eidinfo.model.DailyAttendance;
-import com.demo.eidinfo.model.LeaveType;
-
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-
 import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.demo.eidinfo.R;
+import com.demo.eidinfo.model.AttendanceVmlist;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+
 public class AttendanceAdapter extends RecyclerView.Adapter<AttendanceAdapter.ViewHolder>{
-    List<DailyAttendance> dailyAttendanceList;
+    List<AttendanceVmlist> attendanceVmlistList;
     private Context context;
     FragmentActivity activity;
     String href;
@@ -33,15 +29,15 @@ public class AttendanceAdapter extends RecyclerView.Adapter<AttendanceAdapter.Vi
     String mOldMenu;
     String mMenu;
     RecyclerView recyclerView;
-    DailyAttendance dailyAttendance;
+    AttendanceVmlist attendanceVmlist;
     String categoryId, CategoryName;
     String link = "http://demo.cdicloud.in/wish/storage/services/";
     String name, address, mobileNo, date, time, amount, mode, status, dcharge, trasnId;
 
-    public AttendanceAdapter(Context context, List<DailyAttendance> dailyAttendanceList) {
+    public AttendanceAdapter(Context context, List<AttendanceVmlist> attendanceVmlistList) {
 
         this.context = context;
-        this.dailyAttendanceList = dailyAttendanceList;
+        this.attendanceVmlistList = attendanceVmlistList;
         //this.context = context;
 
     }
@@ -56,7 +52,7 @@ public class AttendanceAdapter extends RecyclerView.Adapter<AttendanceAdapter.Vi
     public void onBindViewHolder(final ViewHolder viewHolder, @SuppressLint("RecyclerView") final int position) {
 
 
-        String strDate = dailyAttendanceList.get(position).getPunchDate();
+        String strDate = attendanceVmlistList.get(position).getPunchDate();
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
         Date date = null;
         try {
@@ -67,14 +63,14 @@ public class AttendanceAdapter extends RecyclerView.Adapter<AttendanceAdapter.Vi
 
         String formateDate = new SimpleDateFormat("dd-MMM-yyyy").format(date);
 
-        Log.e("DateTIme adapterv","aaa "+dailyAttendanceList.get(position).getLatitude());
+        Log.e("DateTIme adapterv","aaa "+ attendanceVmlistList.get(position).getLatitude());
         viewHolder.text_date.setText(formateDate);
-        viewHolder.text_empid.setText(dailyAttendanceList.get(position).getEmpId());
-        viewHolder.text_name.setText(dailyAttendanceList.get(position).getEmpName());
-        viewHolder.text_time.setText(dailyAttendanceList.get(position).getPunchTime());
-        viewHolder.text_type.setText(dailyAttendanceList.get(position).getPunchType());
-        viewHolder.text_location.setText(dailyAttendanceList.get(position).getLocation());
-        viewHolder.text_remark.setText(dailyAttendanceList.get(position).getRemark());
+        viewHolder.text_empid.setText(attendanceVmlistList.get(position).getEmpId());
+        viewHolder.text_name.setText(attendanceVmlistList.get(position).getEmpName());
+        viewHolder.text_time.setText(attendanceVmlistList.get(position).getPunchTime());
+        viewHolder.text_type.setText(attendanceVmlistList.get(position).getPunchType());
+        viewHolder.text_location.setText(attendanceVmlistList.get(position).getLocation());
+        viewHolder.text_remark.setText(attendanceVmlistList.get(position).getRemark());
     }
 
 
@@ -85,7 +81,7 @@ public class AttendanceAdapter extends RecyclerView.Adapter<AttendanceAdapter.Vi
 
     @Override
     public int getItemCount() {
-        return dailyAttendanceList.size();
+        return attendanceVmlistList.size();
     }
 
 

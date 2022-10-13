@@ -1,5 +1,7 @@
 package com.demo.eidinfo;
 
+import static com.demo.eidinfo.AppURLs.PREFS_NAME;
+
 import android.content.SharedPreferences;
 import android.graphics.Rect;
 import android.os.Bundle;
@@ -13,13 +15,18 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentTransaction;
+import androidx.recyclerview.widget.DefaultItemAnimator;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
 import com.demo.eidinfo.api.ApiClient;
 import com.demo.eidinfo.api.ApiInterface;
-import com.demo.eidinfo.model.LeaveHistory;
-import com.demo.eidinfo.model.LeaveHistoryData;
 import com.demo.eidinfo.model.LeaveSummaryResponse;
 import com.demo.eidinfo.model.OdStatus;
-import com.demo.eidinfo.model.OdStatusData;
+import com.demo.eidinfo.model.ODReportVmlist;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.wdullaer.materialdatetimepicker.date.DatePickerDialog;
 
@@ -27,16 +34,8 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 
-import androidx.annotation.NonNull;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentTransaction;
-import androidx.recyclerview.widget.DefaultItemAnimator;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 import retrofit2.Call;
 import retrofit2.Callback;
-
-import static com.demo.eidinfo.AppURLs.PREFS_NAME;
 
 public class AddOnMainFragment extends Fragment implements DatePickerDialog.OnDateSetListener{
 
@@ -172,19 +171,19 @@ public class AddOnMainFragment extends Fragment implements DatePickerDialog.OnDa
             @Override
             public void onResponse(Call<OdStatus> call, retrofit2.Response<OdStatus> response) {
                 progressBar.setVisibility(View.GONE);
-                if(response.body().getStatus()){
+                if(response.body().getStatus()) {
 
                     layout.setVisibility(View.VISIBLE);
-                    List<OdStatusData> odStatusDataList = response.body().getData();
-                    Log.e("Size of List","siexe "+odStatusDataList.size());
+                    List<ODReportVmlist> ODReportVmlistList = response.body().getData();
+                    Log.e("Size of List", "siexe " + ODReportVmlistList.size());
                     recyclerView.setVisibility(View.VISIBLE);
-                    pAdapter = new OddStatusAdapter(odStatusDataList);
+                    pAdapter = new OddStatusAdapter(ODReportVmlistList);
                     recyclerView.setAdapter(pAdapter);
                     txt_data.setVisibility(View.GONE);
                     pAdapter.notifyDataSetChanged();
                 }else{
-                    layout.setVisibility(View.GONE);
-                    Toast.makeText(getContext(), "Please try after sometime.", Toast.LENGTH_SHORT).show();
+                    progressBar.setVisibility(View.GONE);
+                    Toast.makeText(getActivity(), "Please try again later.", Toast.LENGTH_SHORT).show();
                 }
             }
 
@@ -224,10 +223,10 @@ public class AddOnMainFragment extends Fragment implements DatePickerDialog.OnDa
 
 
     public class OddStatusAdapter extends RecyclerView.Adapter<OddStatusAdapter.BuyViewHolder> {
-        private List<OdStatusData> odStatusDataList;
+        private List<ODReportVmlist> ODReportVmlistList;
 
-        public OddStatusAdapter(List<OdStatusData> odStatusDataList) {
-            this.odStatusDataList = odStatusDataList;
+        public OddStatusAdapter(List<ODReportVmlist> ODReportVmlistList) {
+            this.ODReportVmlistList = ODReportVmlistList;
         }
 
         @NonNull
@@ -242,17 +241,21 @@ public class AddOnMainFragment extends Fragment implements DatePickerDialog.OnDa
         public void onBindViewHolder(OddStatusAdapter.BuyViewHolder buyViewHolder, int position) {
             try {
 
-                String FromDate = odStatusDataList.get(position).getTravelDate().toString();
+                String FromDate = ODReportVmlistList.get(position).getFromDate().toString();
                 String[] SplitArray = FromDate.split("T");
                 buyViewHolder.text_Date.setText(SplitArray[0]);
 
-                buyViewHolder.text_place.setText(odStatusDataList.get(position).getTravelPlace());
-                buyViewHolder.text_fromTime.setText(odStatusDataList.get(position).getFromTime());
-                buyViewHolder.text_toTime.setText(odStatusDataList.get(position).getToTime());
-                buyViewHolder.text_MngrStatus.setText(odStatusDataList.get(position).getManagerStatus());
-                buyViewHolder.text_MngrRemark.setText(odStatusDataList.get(position).getManagerRemark());
-                buyViewHolder.text_HrStatus.setText(odStatusDataList.get(position).getHrStatus());
-                buyViewHolder.text_HrRemark.setText(odStatusDataList.get(position).getHrRemark());
+                String toDate = ODReportVmlistList.get(position).getToDate().toString();
+                String[] SplitArray1 = toDate.split("T");
+                buyViewHolder.text_Date_to.setText(SplitArray1[0]);
+
+                buyViewHolder.text_place.setText(ODReportVmlistList.get(position).getTravelPlace());
+                buyViewHolder.text_fromTime.setText(ODReportVmlistList.get(position).getFromTime());
+                buyViewHolder.text_toTime.setText(ODReportVmlistList.get(position).getToTime());
+                buyViewHolder.text_MngrStatus.setText(ODReportVmlistList.get(position).getManagerStatus());
+                buyViewHolder.text_MngrRemark.setText(ODReportVmlistList.get(position).getManagerRemark());
+                buyViewHolder.text_HrStatus.setText(ODReportVmlistList.get(position).getHrStatus());
+                buyViewHolder.text_HrRemark.setText(ODReportVmlistList.get(position).getHrRemark());
 
             } catch (Exception E) {
 
@@ -261,11 +264,11 @@ public class AddOnMainFragment extends Fragment implements DatePickerDialog.OnDa
 
         @Override
         public int getItemCount() {
-            return odStatusDataList.size();
+            return ODReportVmlistList.size();
         }
 
         class BuyViewHolder extends RecyclerView.ViewHolder {
-            TextView text_Date,text_place, text_fromTime, text_toTime, text_MngrStatus,text_MngrRemark,text_HrStatus,text_HrRemark;
+            TextView text_Date,text_place, text_fromTime, text_toTime,text_Date_to, text_MngrStatus,text_MngrRemark,text_HrStatus,text_HrRemark;
 
             BuyViewHolder(View itemView) {
                 super(itemView);
@@ -277,6 +280,7 @@ public class AddOnMainFragment extends Fragment implements DatePickerDialog.OnDa
                 text_MngrRemark = itemView.findViewById(R.id.text_MngrRemark);
                 text_HrStatus = itemView.findViewById(R.id.text_HrStatus);
                 text_HrRemark = itemView.findViewById(R.id.text_HrRemark);
+                text_Date_to = itemView.findViewById(R.id.text_Date_to);
 
             }
         }

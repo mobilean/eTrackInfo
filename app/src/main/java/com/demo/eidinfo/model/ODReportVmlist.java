@@ -1,13 +1,11 @@
 package com.demo.eidinfo.model;
 
-public class OdStatusData {
+public class ODReportVmlist {
     private String HrRemark;
 
     private String OddId;
 
     private String Description;
-
-    private String TravelDate;
 
     private String ManagerRemark;
 
@@ -20,6 +18,10 @@ public class OdStatusData {
     private String ManagerStatus;
 
     private String EmployeeNo;
+
+    private String FromDate;
+
+    private String ToDate;
 
     private String TravelReason;
 
@@ -55,16 +57,6 @@ public class OdStatusData {
     public void setDescription (String Description)
     {
         this.Description = Description;
-    }
-
-    public String getTravelDate ()
-    {
-        return TravelDate;
-    }
-
-    public void setTravelDate (String TravelDate)
-    {
-        this.TravelDate = TravelDate;
     }
 
     public String getManagerRemark ()
@@ -127,6 +119,26 @@ public class OdStatusData {
         this.EmployeeNo = EmployeeNo;
     }
 
+    public String getFromDate ()
+    {
+        return FromDate;
+    }
+
+    public void setFromDate (String FromDate)
+    {
+        this.FromDate = FromDate;
+    }
+
+    public String getToDate ()
+    {
+        return ToDate;
+    }
+
+    public void setToDate (String ToDate)
+    {
+        this.ToDate = ToDate;
+    }
+
     public String getTravelReason ()
     {
         return TravelReason;
@@ -160,6 +172,6 @@ public class OdStatusData {
     @Override
     public String toString()
     {
-        return "ClassPojo [HrRemark = "+HrRemark+", OddId = "+OddId+", Description = "+Description+", TravelDate = "+TravelDate+", ManagerRemark = "+ManagerRemark+", EmpName = "+EmpName+", HrStatus = "+HrStatus+", ToTime = "+ToTime+", ManagerStatus = "+ManagerStatus+", EmployeeNo = "+EmployeeNo+", TravelReason = "+TravelReason+", FromTime = "+FromTime+", TravelPlace = "+TravelPlace+"]";
+        return "ClassPojo [HrRemark = "+HrRemark+", OddId = "+OddId+", Description = "+Description+", ManagerRemark = "+ManagerRemark+", EmpName = "+EmpName+", HrStatus = "+HrStatus+", ToTime = "+ToTime+", ManagerStatus = "+ManagerStatus+", EmployeeNo = "+EmployeeNo+", FromDate = "+FromDate+", ToDate = "+ToDate+", TravelReason = "+TravelReason+", FromTime = "+FromTime+", TravelPlace = "+TravelPlace+"]";
     }
 }

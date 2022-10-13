@@ -4,21 +4,16 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import com.demo.eidinfo.Admin.AdminMainActivity;
 import com.demo.eidinfo.Admin.Model.AdminEmpData;
 import com.demo.eidinfo.R;
-import com.demo.eidinfo.model.DailyAttendance;
+import com.demo.eidinfo.model.AttendanceVmlist;
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.List;
 
 import androidx.fragment.app.FragmentActivity;
@@ -34,7 +29,7 @@ public class AdminEmployeeAdapter extends RecyclerView.Adapter<AdminEmployeeAdap
     String mOldMenu;
     String mMenu;
     RecyclerView recyclerView;
-    DailyAttendance dailyAttendance;
+    AttendanceVmlist attendanceVmlist;
     String categoryId, CategoryName;
     String link = "http://demo.cdicloud.in/wish/storage/services/";
     String name, address, mobileNo, date, time, amount, mode, status, dcharge, trasnId;

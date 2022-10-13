@@ -1,13 +1,15 @@
 package com.demo.eidinfo.model;
 
+import com.google.gson.annotations.SerializedName;
+
 import java.util.List;
 
 public class LeaveSummarymain {
     private Boolean Status;
 
     private String Message;
-
-    private List<LeaveSummary> Data;
+    @SerializedName("Data")
+    private List<Leavesummarylist> Data;
 
 
     public Boolean getStatus ()
@@ -30,12 +32,12 @@ public class LeaveSummarymain {
         this.Message = Message;
     }
 
-    public List<LeaveSummary> getData ()
+    public List<Leavesummarylist> getData ()
     {
         return Data;
     }
 
-    public void setData (List<LeaveSummary> Data)
+    public void setData (List<Leavesummarylist> Data)
     {
         this.Data = Data;
     }

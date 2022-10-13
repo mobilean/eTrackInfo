@@ -11,7 +11,7 @@ import android.widget.TextView;
 
 import com.demo.eidinfo.R;
 import com.demo.eidinfo.model.BirthdayList;
-import com.demo.eidinfo.model.DailyAttendance;
+import com.demo.eidinfo.model.AttendanceVmlist;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -31,7 +31,7 @@ public class BirthdayListAdapter extends RecyclerView.Adapter<BirthdayListAdapte
     String mOldMenu;
     String mMenu;
     RecyclerView recyclerView;
-    DailyAttendance dailyAttendance;
+    AttendanceVmlist attendanceVmlist;
     String categoryId, CategoryName;
     String link = "http://demo.cdicloud.in/wish/storage/services/";
     String name, address, mobileNo, date, time, amount, mode, status, dcharge, trasnId;

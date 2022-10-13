@@ -10,14 +10,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.demo.eidinfo.R;
-import com.demo.eidinfo.model.BasicAttendance;
-import com.demo.eidinfo.model.DailyAttendance;
-import com.demo.eidinfo.model.DeviceLog;
 import com.demo.eidinfo.model.DeviceLogData;
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.List;
 
 import androidx.fragment.app.FragmentActivity;

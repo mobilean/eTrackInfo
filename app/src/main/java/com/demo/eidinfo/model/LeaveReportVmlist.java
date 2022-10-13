@@ -1,7 +1,6 @@
 package com.demo.eidinfo.model;
 
-public class LeaveHistoryData {
-    private String HrRemark;
+public class LeaveReportVmlist { private String HrRemark;
 
     private String LeaveEndDate;
 

@@ -1,8 +1,9 @@
 package com.demo.eidinfo;
 
+import static com.demo.eidinfo.AppURLs.PREFS_NAME;
+
 import android.content.SharedPreferences;
 import android.graphics.Rect;
-import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -15,49 +16,26 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.RequiresApi;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import retrofit2.Call;
-import retrofit2.Callback;
 
-import com.android.volley.AuthFailureError;
-import com.android.volley.Request;
-import com.android.volley.RequestQueue;
-import com.android.volley.Response;
-import com.android.volley.RetryPolicy;
-import com.android.volley.VolleyError;
-import com.android.volley.toolbox.HttpHeaderParser;
-import com.android.volley.toolbox.JsonArrayRequest;
-import com.android.volley.toolbox.StringRequest;
-import com.android.volley.toolbox.Volley;
-import com.demo.eidinfo.adapter.BirthdayListAdapter;
 import com.demo.eidinfo.api.ApiClient;
 import com.demo.eidinfo.api.ApiInterface;
-import com.demo.eidinfo.model.BirthdayList;
-import com.demo.eidinfo.model.Dashboard;
-import com.demo.eidinfo.model.LastCheckInResponse;
 import com.demo.eidinfo.model.LeaveHistory;
-import com.demo.eidinfo.model.LeaveHistoryData;
+import com.demo.eidinfo.model.LeaveReportVmlist;
 import com.demo.eidinfo.model.LeaveSummaryResponse;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.wdullaer.materialdatetimepicker.date.DatePickerDialog;
 
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
-
-import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
-import static com.demo.eidinfo.AppURLs.PREFS_NAME;
+import retrofit2.Call;
+import retrofit2.Callback;
 
 public class ItemThreeFragment extends Fragment implements DatePickerDialog.OnDateSetListener{
 
@@ -197,7 +175,7 @@ public class ItemThreeFragment extends Fragment implements DatePickerDialog.OnDa
                 if(response.body().getStatus()){
                     layout.setVisibility(View.VISIBLE);
 
-                List<LeaveHistoryData> leaveHistoryList = response.body().getData();
+                List<LeaveReportVmlist> leaveHistoryList = response.body().getData();
 
                 recyclerView.setVisibility(View.VISIBLE);
                 pAdapter = new LeaveHistoryAdaptor(leaveHistoryList);
@@ -246,9 +224,9 @@ public class ItemThreeFragment extends Fragment implements DatePickerDialog.OnDa
 
 
     public class LeaveHistoryAdaptor extends RecyclerView.Adapter<LeaveHistoryAdaptor.BuyViewHolder> {
-        private List<LeaveHistoryData> leaveHistoryList;
+        private List<LeaveReportVmlist> leaveHistoryList;
 
-        public LeaveHistoryAdaptor(List<LeaveHistoryData> leaveHistoryList) {
+        public LeaveHistoryAdaptor(List<LeaveReportVmlist> leaveHistoryList) {
             this.leaveHistoryList = leaveHistoryList;
         }
 

@@ -71,11 +71,14 @@ public class ImagePreviewActivity extends AppCompatActivity {
         //tz = java.util.TimeZone.getTimeZone("GMT" + timezoneL);
         tz = java.util.TimeZone.getTimeZone(timezoneL1);
         c = java.util.Calendar.getInstance(tz);
+        Date todaysdate = new Date();
+        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm a");
+        String date = format.format(todaysdate);
 
-        SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd hh:mm a");
-        df.setTimeZone(tz);
+        //SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd hh:mm a");
+        //df.setTimeZone(tz);
 
-        String formattedDate = df.format(c.getTime());
+        //String formattedDate = df.format(c.getTime());
 
 
         /*Calendar c = Calendar.getInstance();
@@ -91,7 +94,7 @@ public class ImagePreviewActivity extends AppCompatActivity {
         String formattedDate = df.format(c.getTime());*/
 
         textViewCheck = findViewById(R.id.textViewCheck);
-        textViewCheck.setText("Current DateTime : " + formattedDate);
+        textViewCheck.setText("Current DateTime : " + date);
 
         button = findViewById(R.id.button);
         buttonSubmit = findViewById(R.id.buttonSubmit);

@@ -16,39 +16,34 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.demo.eidinfo.adapter.LeaveSummaryAdapter;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+
 import com.demo.eidinfo.api.ApiClient;
 import com.demo.eidinfo.api.ApiInterface;
-import com.demo.eidinfo.model.AddLeave;
 import com.demo.eidinfo.model.LeaveResponse;
-import com.demo.eidinfo.model.LeaveSummary;
 import com.demo.eidinfo.model.LeaveSummarymain;
-import com.demo.eidinfo.model.LeaveType;
+import com.demo.eidinfo.model.LeaveTypeMain;
+import com.demo.eidinfo.model.Leavesummarylist;
+import com.demo.eidinfo.model.Leavetypelist;
 import com.wdullaer.materialdatetimepicker.date.DatePickerDialog;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentTransaction;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-import static com.demo.eidinfo.api.AppURLs.PREFS_NAME;
-
 public class AddLavesFragment extends Fragment implements DatePickerDialog.OnDateSetListener {
     ApiInterface apiInterface;
     Spinner spinnerLeaveType;
-    List<LeaveType> leaveTypeList;
+    List<Leavetypelist> leaveTypeList;
     String leaveTypeId = "", leaveTypename = "";
     TextView text_fromdate, text_todate;
     EditText edt_reason;
@@ -59,7 +54,8 @@ public class AddLavesFragment extends Fragment implements DatePickerDialog.OnDat
     private Calendar calendar;
     private SimpleDateFormat dateFormat;
     private String todaysDate;
-    List<LeaveSummary> leaveSummaryList;
+    List<Leavesummarylist> leaveSummaryList;
+    boolean leaveSummeryResponse=false;
     int isLossofPay = 0;
     RadioGroup radioGroupTo, radioGroup_from;
 
@@ -80,6 +76,8 @@ public class AddLavesFragment extends Fragment implements DatePickerDialog.OnDat
         companyId = sharedPreferences.getString("companyId", "");
         tenantId = sharedPreferences.getString("tenantId", "");
         Log.e("user_id ", "111111" + user_id);
+        Log.e("companyId ", "111111" + companyId);
+        Log.e("tenantId ", "111111" + tenantId);
         calendar = Calendar.getInstance();
         dateFormat = new SimpleDateFormat("yyyy-MM-dd");
         todaysDate = dateFormat.format(calendar.getTime());
@@ -140,8 +138,10 @@ public class AddLavesFragment extends Fragment implements DatePickerDialog.OnDat
 
                 if (response.body().getStatus()) {
                     Log.e("REsponse ", "leavese " + response.body());
+                    leaveSummeryResponse = true;
                     leaveSummaryList = response.body().getData();
                 } else {
+                    leaveSummeryResponse = false;
                     Toast.makeText(getContext(), "Please try after sometime..", Toast.LENGTH_SHORT).show();
                 }
             }
@@ -282,21 +282,25 @@ public class AddLavesFragment extends Fragment implements DatePickerDialog.OnDat
 
 
 
-        for (int i = 0; i < leaveSummaryList.size(); i++) {
-            if (leaveSummaryList.get(i).getLeaveName().equals(leaveTypename)) {
-                if (leaveSummaryList.get(i).getLeaveBalance() > 0) {
-                    isLossofPay = 0;
-                } else {
-                    isLossofPay = 1;
-                }
+        if(leaveSummeryResponse) {
+            for (int i = 0; i < leaveSummaryList.size(); i++) {
+                if (leaveSummaryList.get(i).getLeaveName().equals(leaveTypename)) {
+                    if (leaveSummaryList.get(i).getLeaveBalance() > 0) {
+                        isLossofPay = 0;
+                    } else {
+                        isLossofPay = 1;
+                    }
 
-                if (Duration > leaveSummaryList.get(i).getLeaveBalance()) {
-                    postLeave = false;
-                    Toast.makeText(getActivity(), "Your pending leaves " + leaveSummaryList.get(i).getLeaveBalance(), Toast.LENGTH_SHORT).show();
-                } else {
-                    postLeave = true;
+                    if (Duration > leaveSummaryList.get(i).getLeaveBalance()) {
+                        postLeave = false;
+                        Toast.makeText(getActivity(), "Your pending leaves " + leaveSummaryList.get(i).getLeaveBalance(), Toast.LENGTH_SHORT).show();
+                    } else {
+                        postLeave = true;
+                    }
                 }
             }
+        }else{
+            Toast.makeText(getActivity(), "", Toast.LENGTH_SHORT).show();
         }
         Log.e("user_id ", "" + user_id);
         Log.e("leaveTypeId ", "" + leaveTypeId);
@@ -364,13 +368,13 @@ public class AddLavesFragment extends Fragment implements DatePickerDialog.OnDat
 
 
     private void getLeaveType() {
-        Call<List<LeaveType>> call = apiInterface.getLeaveType(companyId, tenantId);
-        call.enqueue(new Callback<List<LeaveType>>() {
+        Call<LeaveTypeMain> call = apiInterface.getLeaveType(companyId, tenantId);
+        call.enqueue(new Callback<LeaveTypeMain>() {
             @Override
-            public void onResponse(Call<List<LeaveType>> call, Response<List<LeaveType>> response) {
+            public void onResponse(Call<LeaveTypeMain> call, Response<LeaveTypeMain> response) {
 
                 Log.e("REsponse ", "e " + response.body());
-                leaveTypeList = response.body();
+                leaveTypeList = response.body().getLeavetypelist();
 
 
                 final String[] ltypeName = new String[leaveTypeList.size()];
@@ -405,7 +409,7 @@ public class AddLavesFragment extends Fragment implements DatePickerDialog.OnDat
             }
 
             @Override
-            public void onFailure(Call<List<LeaveType>> call, Throwable t) {
+            public void onFailure(Call<LeaveTypeMain> call, Throwable t) {
                 Log.i("FeedError", "Error: " + t.toString());
             }
 

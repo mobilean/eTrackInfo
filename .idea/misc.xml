@@ -5,9 +5,28 @@
       <map>
         <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/layout/activity_image_preview.xml" value="0.1875" />
         <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/layout/activity_login.xml" value="0.1875" />
+        <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/layout/activity_main_leave.xml" value="0.1875" />
+        <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/layout/activity_main_viewpager.xml" value="0.152" />
+        <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/layout/admin_main_activty.xml" value="0.1875" />
+        <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/layout/admin_navigation_drawer.xml" value="0.1875" />
+        <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/layout/fragment_navigation_drawer.xml" value="0.1875" />
         <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/layout/fragment_one.xml" value="0.13900273224043716" />
+        <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/layout/fragment_two.xml" value="0.1875" />
+        <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/layout/layout_add_addon.xml" value="0.16527777777777777" />
+        <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/layout/layout_addon_main.xml" value="0.1875" />
+        <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/layout/layout_admin_home.xml" value="0.1875" />
+        <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/layout/layout_basicattendance.xml" value="0.1875" />
+        <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/layout/layout_birthdaylist.xml" value="0.1875" />
+        <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/layout/layout_devicelog.xml" value="0.1875" />
         <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/layout/layout_enter_code_dailog.xml" value="0.1875" />
+        <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/layout/layout_holiday.xml" value="0.1875" />
+        <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/layout/layout_leavesummary.xml" value="0.16527777777777777" />
+        <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/layout/layout_leavesummary_row.xml" value="0.1875" />
+        <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/layout/layout_odstatus_row.xml" value="0.16527777777777777" />
         <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/layout/layout_remark_dialog.xml" value="0.1875" />
+        <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/menu/bottom_navigation_items.xml" value="0.144" />
+        <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/menu/main.xml" value="0.1875" />
+        <entry key="..\:/Temp/eIDinfo/New/eIDinfo/eIDinfo/app/src/main/res/menu/menu_main.xml" value="0.1875" />
       </map>
     </option>
   </component>

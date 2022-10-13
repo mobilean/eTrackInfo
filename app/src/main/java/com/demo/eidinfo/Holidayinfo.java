@@ -9,12 +9,16 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 
-import com.demo.eidinfo.adapter.BirthdayListAdapter;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.DefaultItemAnimator;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
 import com.demo.eidinfo.adapter.HolidayAdapter;
 import com.demo.eidinfo.api.ApiClient;
 import com.demo.eidinfo.api.ApiInterface;
-import com.demo.eidinfo.model.BirthdayList;
-import com.demo.eidinfo.model.Dashboard;
 import com.demo.eidinfo.model.Holiday;
 import com.demo.eidinfo.model.HolidayData;
 
@@ -22,12 +26,6 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.List;
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.DefaultItemAnimator;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 import retrofit2.Call;
 import retrofit2.Callback;
 
@@ -78,11 +76,13 @@ public class Holidayinfo extends Fragment {
             @Override
             public void onResponse(Call<Holiday> call, retrofit2.Response<Holiday> response) {
                 Log.e("REsponse ","e "+response.body());
+
+                if(response.body().getStatus()){
                 Holiday holiday= response.body();
                 Log.e("Holiday data ","e "+holiday);
                 List<HolidayData> holidayData = holiday.getData();
                 Log.e("Holiday data ","e "+holidayData);
-                if(holidayData.size()>0) {
+               // if(holidayData.size()>0) {
 
                     //progressBar.setVisibility(View.GONE);
                     layout.setVisibility(View.VISIBLE);

@@ -1,5 +1,7 @@
 package com.demo.eidinfo.model;
 
+import com.google.gson.annotations.SerializedName;
+
 import java.util.List;
 
 public class LeaveHistory {
@@ -7,18 +9,19 @@ public class LeaveHistory {
 
     private String Message;
 
-    private List<LeaveHistoryData> Data;
+    @SerializedName("Data")
+    private List<LeaveReportVmlist> Data;
 
 
-    private List<OdStatusData> odStatusData;
+    private List<ODReportVmlist> odStatusData;
 
-    public List<OdStatusData> getOdStatusData() {
+    /*public List<OdStatusData> getOdStatusData() {
         return odStatusData;
     }
 
     public void setOdStatusData(List<OdStatusData> odStatusData) {
         this.odStatusData = odStatusData;
-    }
+    }*/
 
     public boolean getStatus ()
     {
@@ -40,19 +43,19 @@ public class LeaveHistory {
         this.Message = Message;
     }
 
-    public List<LeaveHistoryData> getData ()
+    public List<LeaveReportVmlist> getData ()
     {
         return Data;
     }
 
-    public void setData (List<LeaveHistoryData> Data)
+    public void setData (List<LeaveReportVmlist> Data)
     {
         this.Data = Data;
     }
 
-    @Override
+    /*@Override
     public String toString()
     {
         return "ClassPojo [Status = "+Status+", Message = "+Message+", Data = "+Data+"]";
-    }
+    }*/
 }

@@ -9,9 +9,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.demo.eidinfo.Admin.Model.LEmpData;
-import com.demo.eidinfo.Admin.Model.PEmpData;
 import com.demo.eidinfo.R;
-import com.demo.eidinfo.model.DailyAttendance;
+import com.demo.eidinfo.model.AttendanceVmlist;
 
 import java.util.List;
 
@@ -28,7 +27,7 @@ public class AdminLeaveAdapter extends RecyclerView.Adapter<AdminLeaveAdapter.Vi
     String mOldMenu;
     String mMenu;
     RecyclerView recyclerView;
-    DailyAttendance dailyAttendance;
+    AttendanceVmlist attendanceVmlist;
     String categoryId, CategoryName;
     String link = "http://demo.cdicloud.in/wish/storage/services/";
     String name, address, mobileNo, date, time, amount, mode, status, dcharge, trasnId;

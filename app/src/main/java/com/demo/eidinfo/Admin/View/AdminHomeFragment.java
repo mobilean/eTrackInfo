@@ -1,5 +1,7 @@
 package com.demo.eidinfo.Admin.View;
 
+import static com.demo.eidinfo.AppURLs.PREFS_NAME;
+
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
@@ -14,9 +16,14 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+
 import com.demo.eidinfo.Admin.Model.AdminDashboard;
 import com.demo.eidinfo.Admin.Model.Company;
-import com.demo.eidinfo.Admin.Model.CompanyData;
+import com.demo.eidinfo.Admin.Model.companyList;
 import com.demo.eidinfo.Admin.ViewModel.AdminHomeViewmodel;
 import com.demo.eidinfo.GlobalClass;
 import com.demo.eidinfo.R;
@@ -31,14 +38,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
 import retrofit2.Call;
 import retrofit2.Callback;
-
-import static com.demo.eidinfo.AppURLs.PREFS_NAME;
 
 public class AdminHomeFragment extends Fragment implements DatePickerDialog.OnDateSetListener {
     SharedPreferences sharedPreferences;
@@ -47,9 +48,9 @@ public class AdminHomeFragment extends Fragment implements DatePickerDialog.OnDa
             txt_birthday_count, txt_onLeave, txt_mobileApp;
     AdminHomeViewmodel adminHomeViewmodel;
     String companyId = "";
-    List<CompanyData> companyDataList;
+    List<companyList> companyDataList;
     Button btn_Submit;
-    String first_name, last_name, employee_id, user_id, organization, tenantId;
+    String first_name, last_name, employee_id, user_id, organization, tenantId,CompanyId;
     ApiInterface apiInterface;
     LinearLayout layEmp, layPresent, layAbsent, layBirthday, lay_mobile, lay_leave;
     Date todaysDate;
@@ -84,7 +85,8 @@ public class AdminHomeFragment extends Fragment implements DatePickerDialog.OnDa
         last_name = sharedPreferences.getString("last_name", "");
         employee_id = sharedPreferences.getString("employee_id", "");
         tenantId = sharedPreferences.getString("tenantId", "");
-        Log.e("tenatant od ", "if  " + tenantId);
+        CompanyId = sharedPreferences.getString("companyId","");
+        Log.e("tenatant od ", "if  " + CompanyId);
         apiInterface = ApiClient.getClient().create(ApiInterface.class);
 
 
@@ -303,9 +305,9 @@ public class AdminHomeFragment extends Fragment implements DatePickerDialog.OnDa
             @Override
             public void onResponse(Call<Company> call, retrofit2.Response<Company> response) {
 
-                Log.e("REsponse device", "e " + response.body());
+                Log.e("REsponse device", "e " + response.body().getData());
                 if (response.isSuccessful()) {
-                    List<CompanyData> deviceListDataList = response.body().getData();
+                    List<companyList> deviceListDataList = response.body().getData();
                     List<String> diviceIdList = new ArrayList<String>();
                     List<String> diveiceNameList = new ArrayList<String>();
 

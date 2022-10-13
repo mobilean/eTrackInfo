@@ -8,21 +8,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
-import android.widget.Toast;
-
-import com.demo.eidinfo.adapter.BasicAttendanceAdapter;
-import com.demo.eidinfo.adapter.BirthdayListAdapter;
-import com.demo.eidinfo.adapter.LeaveSummaryAdapter;
-import com.demo.eidinfo.api.ApiClient;
-import com.demo.eidinfo.api.ApiInterface;
-import com.demo.eidinfo.model.BirthdayList;
-import com.demo.eidinfo.model.Dashboard;
-import com.demo.eidinfo.model.LeaveSummary;
-import com.demo.eidinfo.model.LeaveSummarymain;
-
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.List;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -30,6 +15,17 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.demo.eidinfo.adapter.LeaveSummaryAdapter;
+import com.demo.eidinfo.api.ApiClient;
+import com.demo.eidinfo.api.ApiInterface;
+import com.demo.eidinfo.model.LeaveSummarymain;
+import com.demo.eidinfo.model.Leavesummarylist;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.List;
+
 import retrofit2.Call;
 import retrofit2.Callback;
 
@@ -43,7 +39,7 @@ public class LeaveStatusSummeryFragment  extends Fragment {
     RecyclerView recyclerView;
     LinearLayout layout;
     LeaveSummaryAdapter leaveSummaryAdapter;
-    List<LeaveSummary> leaveSummaryList;
+    List<Leavesummarylist> leaveSummaryList;
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -79,16 +75,16 @@ public class LeaveStatusSummeryFragment  extends Fragment {
             @Override
             public void onResponse(Call<LeaveSummarymain> call, retrofit2.Response<LeaveSummarymain> response) {
 
-                if (response.body().getStatus()) {
+              //  if (response.body().getStatus()) {
                     Log.e("REsponse ", "leavese " + response.body());
                     leaveSummaryList = response.body().getData();
                     leaveSummaryAdapter = new LeaveSummaryAdapter(getActivity(), leaveSummaryList);
                     recyclerView.setAdapter(leaveSummaryAdapter);
                     leaveSummaryAdapter.notifyDataSetChanged();
 
-                }else{
-                    Toast.makeText(getContext(), "Please try after sometime..", Toast.LENGTH_SHORT).show();
-                }
+               // }else{
+               //     Toast.makeText(getContext(), "Please try after sometime..", Toast.LENGTH_SHORT).show();
+               // }
 
 
             }

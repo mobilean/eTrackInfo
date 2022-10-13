@@ -1,15 +1,18 @@
 package com.demo.eidinfo.Admin.Model;
 
+import com.google.gson.annotations.SerializedName;
+
 import java.util.List;
 
 public class Company {
-    private String Status;
+  //  private String Status;
 
-    private String Message;
+  //  private String Message;
 
-    private List<CompanyData> Data;
+    @SerializedName("companyList")
+    private List<companyList> Data;
 
-    public String getStatus ()
+   /* public String getStatus ()
     {
         return Status;
     }
@@ -27,21 +30,21 @@ public class Company {
     public void setMessage (String Message)
     {
         this.Message = Message;
-    }
+    }*/
 
-    public List<CompanyData> getData ()
+    public List<companyList> getData ()
     {
         return Data;
     }
 
-    public void setData (List<CompanyData> Data)
+    public void setData (List<companyList> Data)
     {
         this.Data = Data;
     }
 
-    @Override
+    /*@Override
     public String toString()
     {
         return "ClassPojo [Status = "+Status+", Message = "+Message+", Data = "+Data+"]";
-    }
+    }*/
 }

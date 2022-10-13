@@ -6,7 +6,7 @@
         android:title="Check In/Out" />
     <item
         android:id="@+id/attendace"
-        android:icon="@drawable/boldicon"
+        android:icon="@drawable/ic_attendance"
         android:title="Attendance" />
     <item
         android:id="@+id/leaves"
@@ -15,11 +15,11 @@
 
     <item
         android:id="@+id/outDoorEntry"
-        android:icon="@drawable/check_in_out"
+        android:icon="@drawable/attendanceicon2"
         android:title="Out Door" />
     <item
         android:id="@+id/holiday"
-        android:icon="@drawable/check_in_out"
+        android:icon="@drawable/audit"
         android:title="Holiday List" />
     <!--<item
         android:id="@+id/promotions"

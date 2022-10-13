@@ -6,19 +6,20 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+
 import com.demo.eidinfo.api.ApiClient;
 import com.demo.eidinfo.api.ApiInterface;
-import com.demo.eidinfo.model.AddLeave;
 import com.demo.eidinfo.model.LeaveResponse;
-import com.demo.eidinfo.model.LeaveType;
+import com.demo.eidinfo.model.Leavetypelist;
 import com.wdullaer.materialdatetimepicker.date.DatePickerDialog;
 import com.wdullaer.materialdatetimepicker.time.TimePickerDialog;
 
@@ -26,9 +27,6 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.List;
 
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -36,12 +34,13 @@ import retrofit2.Response;
 public class AddAddOnEntry extends Fragment implements DatePickerDialog.OnDateSetListener, TimePickerDialog.OnTimeSetListener {
     ApiInterface apiInterface;
     Spinner spinnerLeaveType;
-    List<LeaveType> leaveTypeList;
+    List<Leavetypelist> leaveTypeList;
     String leaveTypeId = "";
-    TextView text_travelDate, text_fromTime, text_toTime;
+    TextView text_travelDate, text_fromTime, text_toTime,text_travelToDate;
     EditText edt_travelReason, edt_travelPlace, text_desc;
     Button btn_Submit;
     String dateSelection = "fromDate";
+    String timeSelection = "fromTime";
     SharedPreferences sharedPreferences;
     String user_id, applicationDate, startime, endtime, companyId, tenantId;
     private Calendar calendar;
@@ -58,6 +57,7 @@ public class AddAddOnEntry extends Fragment implements DatePickerDialog.OnDateSe
 
         edt_travelPlace = view.findViewById(R.id.edt_travelPlace);
         text_travelDate = view.findViewById(R.id.text_travelDate);
+        text_travelToDate = view.findViewById(R.id.text_travelToDate);
         text_fromTime = view.findViewById(R.id.text_fromTime);
         text_toTime = view.findViewById(R.id.text_toTime);
         edt_travelReason = view.findViewById(R.id.edt_travelReason);
@@ -82,7 +82,7 @@ public class AddAddOnEntry extends Fragment implements DatePickerDialog.OnDateSe
         text_fromTime.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                dateSelection = "fromTime";
+                timeSelection = "fromTime";
                 Calendar now = Calendar.getInstance();
                 TimePickerDialog timePickerDialog = TimePickerDialog.newInstance(AddAddOnEntry.this, now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), false);
                 timePickerDialog.show(getFragmentManager(), "TimePickerDialog");
@@ -91,7 +91,7 @@ public class AddAddOnEntry extends Fragment implements DatePickerDialog.OnDateSe
         text_toTime.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                dateSelection = "toTime";
+                timeSelection = "toTime";
                 Calendar now = Calendar.getInstance();
                 TimePickerDialog timePickerDialog = TimePickerDialog.newInstance(AddAddOnEntry.this, now.get(Calendar.HOUR_OF_DAY), now.get(Calendar.MINUTE), false);
                 timePickerDialog.show(getFragmentManager(), "TimePickerDialog");
@@ -107,7 +107,7 @@ public class AddAddOnEntry extends Fragment implements DatePickerDialog.OnDateSe
         text_travelDate.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-
+                dateSelection = "fromDate";
                 Calendar now = Calendar.getInstance();
                 //  now.add(Calendar.DATE, -1);
                 DatePickerDialog dpd = DatePickerDialog.newInstance(AddAddOnEntry.this, now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH));
@@ -115,7 +115,7 @@ public class AddAddOnEntry extends Fragment implements DatePickerDialog.OnDateSe
                 dpd.show(getFragmentManager(), "Datepickerdialog");
             }
         });
-        /*text_todate.setOnClickListener(new View.OnClickListener() {
+        text_travelToDate.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 dateSelection = "toDate";
@@ -123,34 +123,36 @@ public class AddAddOnEntry extends Fragment implements DatePickerDialog.OnDateSe
                 DatePickerDialog dpd = DatePickerDialog.newInstance(AddAddOnEntry.this, now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH));
                 dpd.show(getFragmentManager(), "Datepickerdialog");
             }
-        });*/
+        });
 
         return view;
     }
 
     private void postAddOnEntry() {
 
-        /*Log.e("Todays Date ",""+0);
+        Log.e("Todays Date ",""+0);
         Log.e("user_id ",""+user_id);
         Log.e("leaveTypeId ",""+leaveTypeId);
-        Log.e("text_fromdate ",""+text_fromdate.getText().toString());
+        Log.e("text_fromdate ",""+text_travelDate.getText().toString());
         Log.e("todaysDate ",""+todaysDate);
         Log.e("Duration ",""+1);
-        Log.e("rsn ",""+edt_reason.getText().toString());
-        Log.e("isLOssof ",""+1);*/
+        Log.e("rsn ",""+text_desc.getText().toString());
+        Log.e("isLOssof ",""+1);
+        Log.e("timete ",""+text_fromTime.getText().toString());
+        Log.e("yime ",""+text_toTime.getText().toString());
         if (edt_travelPlace.getText().length() > 0) {
             if (text_travelDate.getText().length() > 0) {
                 if (text_fromTime.getText().length() > 0) {
                     if (edt_travelReason.getText().length() > 0) {
                         if (text_desc.getText().length() > 0) {
 
-                            Call<LeaveResponse> call = apiInterface.postAddOnEntry(user_id, edt_travelPlace.getText().toString(), text_travelDate.getText().toString(), edt_travelReason.getText().toString(),
+                            Call<LeaveResponse> call = apiInterface.postAddOnEntry(user_id, edt_travelPlace.getText().toString(), text_travelDate.getText().toString(),text_travelToDate.getText().toString(), edt_travelReason.getText().toString(),
                                     text_desc.getText().toString(), text_fromTime.getText().toString(), text_toTime.getText().toString(), "0");
                             call.enqueue(new Callback<LeaveResponse>() {
                                 @Override
                                 public void onResponse(Call<LeaveResponse> call, Response<LeaveResponse> response) {
 
-                                    Log.e("REsponse ", "e " + response.body().getStatus());
+                                    Log.e("REsponse ", "e " + response.body());
                                     if(response.body().getStatus()) {
                                         Toast.makeText(getActivity(), "Added Successfully..!!!", Toast.LENGTH_SHORT).show();
                                         edt_travelPlace.setText("");
@@ -159,6 +161,8 @@ public class AddAddOnEntry extends Fragment implements DatePickerDialog.OnDateSe
                                         text_toTime.setText("");
                                         edt_travelReason.setText("");
                                         text_desc.setText("");
+                                        text_desc.setText("");
+                                        text_travelToDate.setText("");
                                     }else{
                                         Toast.makeText(getActivity(), "Please try after sometime..!!!", Toast.LENGTH_SHORT).show();
                                     }
@@ -204,8 +208,11 @@ public class AddAddOnEntry extends Fragment implements DatePickerDialog.OnDateSe
 
 
         String date = fm + "/" + fd + "/" + year;
-
-        text_travelDate.setText(date);
+        if(dateSelection.equals("fromDate")) {
+            text_travelDate.setText(date);
+        }else{
+            text_travelToDate.setText(date);
+        }
 
     }
 
@@ -247,9 +254,9 @@ public class AddAddOnEntry extends Fragment implements DatePickerDialog.OnDateSe
             }
         }
 
-        if (dateSelection.equals("fromTime")) {
+        if (timeSelection.equals("fromTime")) {
             text_fromTime.setText(time);
-        } else if (dateSelection.equals("toTime")) {
+        } else if (timeSelection.equals("toTime")) {
             text_toTime.setText(time);
         }
 

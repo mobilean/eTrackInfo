@@ -16,10 +16,14 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.DefaultItemAnimator;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
 import com.demo.eidinfo.Admin.Model.Company;
-import com.demo.eidinfo.Admin.Model.CompanyData;
+import com.demo.eidinfo.Admin.Model.companyList;
 import com.demo.eidinfo.AppURLs;
-import com.demo.eidinfo.DeviceLogfragment;
 import com.demo.eidinfo.ItemTwoFragment;
 import com.demo.eidinfo.R;
 import com.demo.eidinfo.adapter.DeviceLogAdapter;
@@ -35,10 +39,6 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 
-import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.DefaultItemAnimator;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -56,7 +56,7 @@ public class AdminDeviceLogfragment extends Fragment implements DatePickerDialog
     String year = "";
     TextView txt_no_data;
     JSONArray result;
-    String user_id, startime, endtime,tenantId,companyId;
+    String user_id, startime, endtime,tenantId,companyId,CompanyId;
     int result_size = 5;
     TextView txt_data,text_fromdate,text_todate;
     String tenant_url, TOKEN, AttendanceUrl;
@@ -83,6 +83,7 @@ public class AdminDeviceLogfragment extends Fragment implements DatePickerDialog
         apiInterface = ApiClient.getClient().create(ApiInterface.class);
         sharedPreferences = getActivity().getSharedPreferences(AppURLs.PREFS_NAME, 0); // 0 - for private mode
         tenantId = sharedPreferences.getString("tenantId", "");
+        CompanyId = sharedPreferences.getString("companyId","");
         spn_company = view.findViewById(R.id.spn_company);
 
         txt_data = view.findViewById(R.id.txt_data);
@@ -216,7 +217,7 @@ public class AdminDeviceLogfragment extends Fragment implements DatePickerDialog
 
                 Log.e("REsponse device", "e " + response.body());
                 if (response.isSuccessful()) {
-                    List<CompanyData> deviceListDataList = response.body().getData();
+                    List<companyList> deviceListDataList = response.body().getData();
                     List<String> diviceIdList = new ArrayList<String>();
                     List<String> diveiceNameList = new ArrayList<String>();
 
