@@ -108,10 +108,14 @@ public class AddAddOnEntry extends Fragment implements DatePickerDialog.OnDateSe
             @Override
             public void onClick(View view) {
                 dateSelection = "fromDate";
-                Calendar now = Calendar.getInstance();
-                //  now.add(Calendar.DATE, -1);
-                DatePickerDialog dpd = DatePickerDialog.newInstance(AddAddOnEntry.this, now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH));
-                // dpd.setMinDate(now.getTimeInMillis());
+                Calendar nowMinimum = Calendar.getInstance();
+                DatePickerDialog dpd = DatePickerDialog.newInstance(
+                        AddAddOnEntry.this,
+                        nowMinimum.get(Calendar.YEAR),
+                        nowMinimum.get(Calendar.MONTH),
+                        nowMinimum.get(Calendar.DAY_OF_MONTH));
+
+                dpd.setMinDate(nowMinimum); //today's date is minimum
                 dpd.show(getFragmentManager(), "Datepickerdialog");
             }
         });
@@ -119,9 +123,14 @@ public class AddAddOnEntry extends Fragment implements DatePickerDialog.OnDateSe
             @Override
             public void onClick(View view) {
                 dateSelection = "toDate";
-                Calendar now = Calendar.getInstance();
-                DatePickerDialog dpd = DatePickerDialog.newInstance(AddAddOnEntry.this, now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH));
-                dpd.show(getFragmentManager(), "Datepickerdialog");
+                Calendar nowMinimum = Calendar.getInstance();
+                DatePickerDialog dpd = DatePickerDialog.newInstance(
+                        AddAddOnEntry.this,
+                        nowMinimum.get(Calendar.YEAR),
+                        nowMinimum.get(Calendar.MONTH),
+                        nowMinimum.get(Calendar.DAY_OF_MONTH));
+
+                dpd.setMinDate(nowMinimum); //today's date is minimum
             }
         });
 

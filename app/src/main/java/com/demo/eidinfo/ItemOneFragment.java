@@ -894,6 +894,7 @@ public class ItemOneFragment extends Fragment implements LocationListener {
             if (data != null) {
                 String message = data.getStringExtra("MESSAGE");
                 String REMARK = data.getStringExtra("REMARK");
+                Log.e("Statuss Finaaaallllll","Fnal   "+shift_status1);
                 image = data.getStringExtra("MESSAGE");
                 if (!TextUtils.isEmpty(message)) {
                     System.out.println("message = " + message);
@@ -906,14 +907,18 @@ public class ItemOneFragment extends Fragment implements LocationListener {
                             if (isChecked == false) {
                                 System.out.println("Shift Srtst Response = ");
 
-                                shift_status1 = "shift_end";
+                           //     shift_status1 = "shift_end";
+                                shift_status1 = "shift_start";
+
                                 isswipe = "no";
-                                checkin(REMARK);
+                               checkin(REMARK);
                                 isChecked = true;
                             } else {
                                 System.out.println("Shifft Srtst Response = ");
-                                shift_status1 = "shift_start";
-                                //timezoneL.toString();
+                             //   shift_status1 = "shift_start";
+                                shift_status1 = "shift_end";
+                                //timezoneL.toString()
+                                System.out.println("Break end1");
                                 checkin(REMARK);
                                 //checkout(timezoneL);
                                 isChecked = false;
@@ -923,6 +928,7 @@ public class ItemOneFragment extends Fragment implements LocationListener {
                                     android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS);
                             startActivity(gpsOptionsIntent);
                         }*/
+                        System.out.println("SHIFTT STATSTSTATS ATS "+shift_status1);
                     }
                 }
             }
@@ -956,6 +962,7 @@ public class ItemOneFragment extends Fragment implements LocationListener {
                             Intent gpsOptionsIntent = new Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS);
                             startActivity(gpsOptionsIntent);
                         }*/
+                        System.out.println("SHIFTT STATSTSTATS ATS "+shift_status1);
                     }
                 }
             }
@@ -1069,6 +1076,7 @@ public class ItemOneFragment extends Fragment implements LocationListener {
                 proSwipeBtn.setText("SWIPE TO START SHIFT");
             }
         } else {
+            Log.e("PunchType", "type  " + punchType);
             isBreakChecked = false;
             breakSwipeBtn.setVisibility(View.GONE);
             proSwipeBtn.setText("SWIPE TO START SHIFT");
@@ -1251,6 +1259,24 @@ public class ItemOneFragment extends Fragment implements LocationListener {
                                 })
                                 .show();
 
+                    }else if (punchType.equals("shift_end")) {
+                        isBreakChecked = false;
+                        proSwipeBtn.setText("SWIPE TO END SHIFT");
+                        breakSwipeBtn.setVisibility(View.VISIBLE);
+                        breakSwipeBtn.setText("Start Break");
+
+                        new AlertDialog.Builder(getActivity())
+                                .setCancelable(false)
+                                .setMessage("Shift ended successfully.")
+                                .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                                    public void onClick(DialogInterface dialog, int which) {
+                                        //   finish();
+                                        //current time shows
+                                        //txt_date.setText("You Checked out at " + formattedDate);
+                                    }
+                                })
+                                .show();
+
                     } else {
                         isBreakChecked = false;
                         breakSwipeBtn.setVisibility(View.GONE);
@@ -1258,7 +1284,7 @@ public class ItemOneFragment extends Fragment implements LocationListener {
 
                         new AlertDialog.Builder(getActivity())
                                 .setCancelable(false)
-                                .setMessage("Shift ended successfully.")
+                                .setMessage("Shift started successfully.")
                                 .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
                                     public void onClick(DialogInterface dialog, int which) {
                                         //   finish();

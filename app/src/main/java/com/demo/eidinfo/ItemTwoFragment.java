@@ -179,7 +179,7 @@ public class ItemTwoFragment extends Fragment implements DatePickerDialog.OnDate
                     attendanceAdapter.notifyDataSetChanged();
                 }else{
                     progressBar.setVisibility(View.GONE);
-                    Toast.makeText(getActivity(), "Please try again later.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getActivity(), ""+response.body().getMessage(), Toast.LENGTH_SHORT).show();
                 }
 
             }

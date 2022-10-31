@@ -109,10 +109,14 @@ public class AddLavesFragment extends Fragment implements DatePickerDialog.OnDat
             @Override
             public void onClick(View view) {
                 dateSelection = "fromDate";
-                Calendar now = Calendar.getInstance();
-                //  now.add(Calendar.DATE, -1);
-                DatePickerDialog dpd = DatePickerDialog.newInstance(AddLavesFragment.this, now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH));
-                // dpd.setMinDate(now.getTimeInMillis());
+                Calendar nowMinimum = Calendar.getInstance();
+                DatePickerDialog dpd = DatePickerDialog.newInstance(
+                        AddLavesFragment.this,
+                        nowMinimum.get(Calendar.YEAR),
+                        nowMinimum.get(Calendar.MONTH),
+                        nowMinimum.get(Calendar.DAY_OF_MONTH));
+
+                dpd.setMinDate(nowMinimum); //today's date is minimum
                 dpd.show(getFragmentManager(), "Datepickerdialog");
             }
         });
@@ -120,8 +124,13 @@ public class AddLavesFragment extends Fragment implements DatePickerDialog.OnDat
             @Override
             public void onClick(View view) {
                 dateSelection = "toDate";
-                Calendar now = Calendar.getInstance();
-                DatePickerDialog dpd = DatePickerDialog.newInstance(AddLavesFragment.this, now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH));
+                Calendar nowMinimum = Calendar.getInstance();
+                DatePickerDialog dpd = DatePickerDialog.newInstance(
+                        AddLavesFragment.this,
+                        nowMinimum.get(Calendar.YEAR),
+                        nowMinimum.get(Calendar.MONTH),
+                        nowMinimum.get(Calendar.DAY_OF_MONTH));
+                dpd.setMinDate(nowMinimum); //today's date is minimum
                 dpd.show(getFragmentManager(), "Datepickerdialog");
             }
         });

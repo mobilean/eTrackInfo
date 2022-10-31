@@ -129,7 +129,7 @@ public class MainViewPagerActivity extends AppCompatActivity implements SimpleGe
         toggle.syncState();
 
         textViewAppVersion = navView.findViewById(R.id.appVersion);
-        textViewAppVersion.setText("App Version: 1.0(Nov 15)");
+        textViewAppVersion.setText("1.0");
 
         linearLayoutLogout = navView.findViewById(R.id.laylogout);
         layDeviceLog = navView.findViewById(R.id.layDeviceLog);

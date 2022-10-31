@@ -184,7 +184,7 @@ public class ItemThreeFragment extends Fragment implements DatePickerDialog.OnDa
                 pAdapter.notifyDataSetChanged();
                 }else{
                     layout.setVisibility(View.GONE);
-                    Toast.makeText(getContext(), "Please try after sometime.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getActivity(), ""+response.body().getMessage(), Toast.LENGTH_SHORT).show();
                 }
             }
 
