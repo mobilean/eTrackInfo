@@ -126,7 +126,7 @@ public class ImagePreviewActivity extends AppCompatActivity {
                     buttonSubmit.setVisibility(View.GONE);
                     button.setVisibility(View.GONE);
                     imageViewCamera.setVisibility(View.VISIBLE);
-                    Toast.makeText(ImagePreviewActivity.this, "Please click image first.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(ImagePreviewActivity.this, getText(R.string.click_image_first_mr), Toast.LENGTH_SHORT).show();
                 }
             }
         });
@@ -251,7 +251,7 @@ public class ImagePreviewActivity extends AppCompatActivity {
     public void EnableRuntimePermission() {
         if (ActivityCompat.shouldShowRequestPermissionRationale(ImagePreviewActivity.this,
                 Manifest.permission.CAMERA)) {
-            Toast.makeText(ImagePreviewActivity.this, "CAMERA permission allows us to Access CAMERA app", Toast.LENGTH_LONG).show();
+            Toast.makeText(ImagePreviewActivity.this, getText(R.string.camera_permission_mr), Toast.LENGTH_LONG).show();
         } else {
             ActivityCompat.requestPermissions(ImagePreviewActivity.this, new String[]{
                     Manifest.permission.CAMERA}, RequestPermissionCode);
@@ -269,7 +269,7 @@ public class ImagePreviewActivity extends AppCompatActivity {
                     intent.putExtra("android.intent.extras.CAMERA_FACING", 1);
                     startActivityForResult(intent, 7);*/
                 } else {
-                    Toast.makeText(ImagePreviewActivity.this, "Permission Canceled, Now your application cannot access CAMERA.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(ImagePreviewActivity.this, getText(R.string.camera_permission_cancel_mr), Toast.LENGTH_LONG).show();
                 }
                 break;
 
@@ -277,7 +277,7 @@ public class ImagePreviewActivity extends AppCompatActivity {
                 if (PResult.length > 0 && PResult[0] == PackageManager.PERMISSION_GRANTED) {
 
                 } else {
-                    Toast.makeText(ImagePreviewActivity.this, "Permission Canceled, Now your application cannot access CAMERA.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(ImagePreviewActivity.this, getText(R.string.camera_permission_cancel_mr), Toast.LENGTH_LONG).show();
                 }
                 break;
         }

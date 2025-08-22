@@ -29,10 +29,10 @@ import java.util.List;
 import retrofit2.Call;
 import retrofit2.Callback;
 
-public class LeaveStatusSummeryFragment  extends Fragment {
+public class LeaveStatusSummeryFragment extends Fragment {
     ApiInterface apiInterface;
     SharedPreferences sharedPreferences;
-    String user_id, applicationDate, startime, endtime,companyId,tenantId;
+    String user_id, applicationDate, startime, endtime, companyId, tenantId;
     private Calendar calendar;
     private SimpleDateFormat dateFormat;
     private String todaysDate;
@@ -40,6 +40,13 @@ public class LeaveStatusSummeryFragment  extends Fragment {
     LinearLayout layout;
     LeaveSummaryAdapter leaveSummaryAdapter;
     List<Leavesummarylist> leaveSummaryList;
+    //MyApplicationClass myApplicationClass = (MyApplicationClass) getActivity().getApplicationContext();
+    String baseUrl;
+
+    public LeaveStatusSummeryFragment(String baseUrl) {
+        this.baseUrl = baseUrl;
+    }
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -49,12 +56,11 @@ public class LeaveStatusSummeryFragment  extends Fragment {
         user_id = sharedPreferences.getString("user_id", "");
         companyId = sharedPreferences.getString("companyId", "");
         tenantId = sharedPreferences.getString("tenantId", "");
-        Log.e("user_id ","111111"+user_id);
-
+        Log.e("user_id ", "111111" + user_id);
 
 
         applicationDate = todaysDate;
-        apiInterface = ApiClient.getClient().create(ApiInterface.class);
+        apiInterface = ApiClient.getClient(baseUrl).create(ApiInterface.class);
 
         recyclerView = (RecyclerView) view.findViewById(R.id.recyclerView);
         //recyclerView.setHasFixedSize(true);
@@ -70,31 +76,35 @@ public class LeaveStatusSummeryFragment  extends Fragment {
     }
 
     private void getData(String user_id) {
-        Call<LeaveSummarymain> call = apiInterface.getLeaveSummary(user_id);
-        call.enqueue(new Callback<LeaveSummarymain>() {
-            @Override
-            public void onResponse(Call<LeaveSummarymain> call, retrofit2.Response<LeaveSummarymain> response) {
+        if (InternetConnection.checkConnection(getContext())) {
+            Call<LeaveSummarymain> call = apiInterface.getLeaveSummary(user_id);
+            call.enqueue(new Callback<LeaveSummarymain>() {
+                @Override
+                public void onResponse(Call<LeaveSummarymain> call, retrofit2.Response<LeaveSummarymain> response) {
 
-              //  if (response.body().getStatus()) {
+                    //  if (response.body().getStatus()) {
                     Log.e("REsponse ", "leavese " + response.body());
                     leaveSummaryList = response.body().getData();
                     leaveSummaryAdapter = new LeaveSummaryAdapter(getActivity(), leaveSummaryList);
                     recyclerView.setAdapter(leaveSummaryAdapter);
                     leaveSummaryAdapter.notifyDataSetChanged();
 
-               // }else{
-               //     Toast.makeText(getContext(), "Please try after sometime..", Toast.LENGTH_SHORT).show();
-               // }
+                    // }else{
+                    //     Toast.makeText(getContext(), "Please try after sometime..", Toast.LENGTH_SHORT).show();
+                    // }
 
 
-            }
+                }
 
-            @Override
-            public void onFailure(Call<LeaveSummarymain> call, Throwable t) {
-                Log.i("FeedError", "Error: " + t.toString());
-            }
+                @Override
+                public void onFailure(Call<LeaveSummarymain> call, Throwable t) {
+                    Log.i("FeedError", "Error: " + t.toString());
+                }
 
-        });
+            });
+        } else {
+            InternetConnectionDialog.showNoInternetDialog(getContext());
+        }
     }
 
     public class ItemDecoration extends RecyclerView.ItemDecoration {

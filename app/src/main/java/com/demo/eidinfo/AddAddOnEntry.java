@@ -36,7 +36,7 @@ public class AddAddOnEntry extends Fragment implements DatePickerDialog.OnDateSe
     Spinner spinnerLeaveType;
     List<Leavetypelist> leaveTypeList;
     String leaveTypeId = "";
-    TextView text_travelDate, text_fromTime, text_toTime,text_travelToDate;
+    TextView text_travelDate, text_fromTime, text_toTime, text_travelToDate;
     EditText edt_travelReason, edt_travelPlace, text_desc;
     Button btn_Submit;
     String dateSelection = "fromDate";
@@ -47,6 +47,11 @@ public class AddAddOnEntry extends Fragment implements DatePickerDialog.OnDateSe
     private SimpleDateFormat dateFormat;
     TimePickerDialog timePickerDialog;
     private String todaysDate;
+    String base_url;
+
+    public AddAddOnEntry(String base_url) {
+        this.base_url = base_url;
+    }
 
 
     @Nullable
@@ -76,7 +81,8 @@ public class AddAddOnEntry extends Fragment implements DatePickerDialog.OnDateSe
 
         Log.e("Todays Date ", "" + todaysDate);
         applicationDate = todaysDate;
-        apiInterface = ApiClient.getClient().create(ApiInterface.class);
+        //MyApplicationClass myApplicationClass = (MyApplicationClass) getActivity().getApplicationContext();
+        apiInterface = ApiClient.getClient(base_url).create(ApiInterface.class);
 
 
         text_fromTime.setOnClickListener(new View.OnClickListener() {
@@ -115,7 +121,7 @@ public class AddAddOnEntry extends Fragment implements DatePickerDialog.OnDateSe
                         nowMinimum.get(Calendar.MONTH),
                         nowMinimum.get(Calendar.DAY_OF_MONTH));
 
-                dpd.setMinDate(nowMinimum); //today's date is minimum
+                // dpd.setMinDate(nowMinimum); //today's date is minimum
                 dpd.show(getFragmentManager(), "Datepickerdialog");
             }
         });
@@ -130,7 +136,8 @@ public class AddAddOnEntry extends Fragment implements DatePickerDialog.OnDateSe
                         nowMinimum.get(Calendar.MONTH),
                         nowMinimum.get(Calendar.DAY_OF_MONTH));
 
-                dpd.setMinDate(nowMinimum); //today's date is minimum
+                //dpd.setMinDate(nowMinimum); //today's date is minimum
+                dpd.show(getFragmentManager(), "Datepickerdialog");
             }
         });
 
@@ -139,66 +146,69 @@ public class AddAddOnEntry extends Fragment implements DatePickerDialog.OnDateSe
 
     private void postAddOnEntry() {
 
-        Log.e("Todays Date ",""+0);
-        Log.e("user_id ",""+user_id);
-        Log.e("leaveTypeId ",""+leaveTypeId);
-        Log.e("text_fromdate ",""+text_travelDate.getText().toString());
-        Log.e("todaysDate ",""+todaysDate);
-        Log.e("Duration ",""+1);
-        Log.e("rsn ",""+text_desc.getText().toString());
-        Log.e("isLOssof ",""+1);
-        Log.e("timete ",""+text_fromTime.getText().toString());
-        Log.e("yime ",""+text_toTime.getText().toString());
-        if (edt_travelPlace.getText().length() > 0) {
-            if (text_travelDate.getText().length() > 0) {
-                if (text_fromTime.getText().length() > 0) {
-                    if (edt_travelReason.getText().length() > 0) {
-                        if (text_desc.getText().length() > 0) {
+        Log.e("Todays Date ", "" + 0);
+        Log.e("user_id ", "" + user_id);
+        Log.e("leaveTypeId ", "" + leaveTypeId);
+        Log.e("text_fromdate ", "" + text_travelDate.getText().toString());
+        Log.e("todaysDate ", "" + todaysDate);
+        Log.e("Duration ", "" + 1);
+        Log.e("rsn ", "" + text_desc.getText().toString());
+        Log.e("isLOssof ", "" + 1);
+        Log.e("timete ", "" + text_fromTime.getText().toString());
+        Log.e("yime ", "" + text_toTime.getText().toString());
+        if (InternetConnection.checkConnection(getContext())) {
+            if (edt_travelPlace.getText().length() > 0) {
+                if (text_travelDate.getText().length() > 0) {
+                    if (text_fromTime.getText().length() > 0) {
+                        if (edt_travelReason.getText().length() > 0) {
+                            if (text_desc.getText().length() > 0) {
 
-                            Call<LeaveResponse> call = apiInterface.postAddOnEntry(user_id, edt_travelPlace.getText().toString(), text_travelDate.getText().toString(),text_travelToDate.getText().toString(), edt_travelReason.getText().toString(),
-                                    text_desc.getText().toString(), text_fromTime.getText().toString(), text_toTime.getText().toString(), "0");
-                            call.enqueue(new Callback<LeaveResponse>() {
-                                @Override
-                                public void onResponse(Call<LeaveResponse> call, Response<LeaveResponse> response) {
+                                Call<LeaveResponse> call = apiInterface.postAddOnEntry(user_id, edt_travelPlace.getText().toString(), text_travelDate.getText().toString(), text_travelToDate.getText().toString(), edt_travelReason.getText().toString(),
+                                        text_desc.getText().toString(), text_fromTime.getText().toString(), text_toTime.getText().toString(), "0");
+                                call.enqueue(new Callback<LeaveResponse>() {
+                                    @Override
+                                    public void onResponse(Call<LeaveResponse> call, Response<LeaveResponse> response) {
 
-                                    Log.e("REsponse ", "e " + response.body());
-                                    if(response.body().getStatus()) {
-                                        Toast.makeText(getActivity(), "Added Successfully..!!!", Toast.LENGTH_SHORT).show();
-                                        edt_travelPlace.setText("");
-                                        text_travelDate.setText("");
-                                        text_fromTime.setText("");
-                                        text_toTime.setText("");
-                                        edt_travelReason.setText("");
-                                        text_desc.setText("");
-                                        text_desc.setText("");
-                                        text_travelToDate.setText("");
-                                    }else{
-                                        Toast.makeText(getActivity(), "Please try after sometime..!!!", Toast.LENGTH_SHORT).show();
+                                        Log.e("REsponse ", "e " + response.body());
+                                        if (response.body().getStatus()) {
+                                            Toast.makeText(getActivity(), getText(R.string.added_successfully_mr), Toast.LENGTH_SHORT).show();
+                                            edt_travelPlace.setText("");
+                                            text_travelDate.setText("");
+                                            text_fromTime.setText("");
+                                            text_toTime.setText("");
+                                            edt_travelReason.setText("");
+                                            text_desc.setText("");
+                                            text_desc.setText("");
+                                            text_travelToDate.setText("");
+                                        } else {
+                                            Toast.makeText(getActivity(), getText(R.string.try_after_sometime_mr), Toast.LENGTH_SHORT).show();
+                                        }
                                     }
-                                }
 
-                                @Override
-                                public void onFailure(Call<LeaveResponse> call, Throwable t) {
-                                    Log.i("FeedError", "Error: " + t.toString());
-                                }
+                                    @Override
+                                    public void onFailure(Call<LeaveResponse> call, Throwable t) {
+                                        Log.i("FeedError", "Error: " + t.toString());
+                                    }
 
-                            });
+                                });
+                            } else {
+                                Toast.makeText(getActivity(), getText(R.string.alert_travel_place_mr), Toast.LENGTH_SHORT).show();
+                            }
                         } else {
-                            Toast.makeText(getActivity(), "Please enter travel place.", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(getActivity(), getText(R.string.alert_travel_place_mr), Toast.LENGTH_SHORT).show();
                         }
                     } else {
-                        Toast.makeText(getActivity(), "Please select date.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(getActivity(), getText(R.string.alert_travel_time_mr), Toast.LENGTH_SHORT).show();
                     }
                 } else {
-                    Toast.makeText(getActivity(), "Please select time.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getActivity(), getText(R.string.alert_travel_reason_mr), Toast.LENGTH_SHORT).show();
                 }
             } else {
-                Toast.makeText(getActivity(), "Please enter travel reason.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getActivity(), getText(R.string.alert_description_mr), Toast.LENGTH_SHORT).show();
             }
         } else {
-            Toast.makeText(getActivity(), "Please enter description.", Toast.LENGTH_SHORT).show();
+            InternetConnectionDialog.showNoInternetDialog(getContext());
         }
-
     }
 
 
@@ -217,9 +227,9 @@ public class AddAddOnEntry extends Fragment implements DatePickerDialog.OnDateSe
 
 
         String date = fm + "/" + fd + "/" + year;
-        if(dateSelection.equals("fromDate")) {
+        if (dateSelection.equals("fromDate")) {
             text_travelDate.setText(date);
-        }else{
+        } else {
             text_travelToDate.setText(date);
         }
 

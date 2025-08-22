@@ -7,7 +7,6 @@ import static com.demo.eidinfo.ImagePreviewActivity.RequestPermissionCode1;
 import android.Manifest;
 import android.app.AlertDialog;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -18,13 +17,12 @@ import android.location.Geocoder;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
-import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.SystemClock;
 import android.preference.PreferenceManager;
+import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -53,18 +51,15 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.viewpager.widget.ViewPager;
 
-import com.android.volley.AuthFailureError;
-import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
 import com.android.volley.VolleyError;
-import com.android.volley.toolbox.HttpHeaderParser;
 import com.android.volley.toolbox.JsonArrayRequest;
-import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
 import com.demo.eidinfo.api.ApiClient;
 import com.demo.eidinfo.api.ApiInterface;
+import com.demo.eidinfo.model.CheckInResponse;
 import com.demo.eidinfo.model.Dashboard;
 import com.demo.eidinfo.model.DeviceListData;
 import com.demo.eidinfo.model.DeviceMain;
@@ -77,24 +72,11 @@ import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.LocationSettingsRequest;
 import com.google.android.gms.location.SettingsClient;
-import com.google.firebase.crashlytics.buildtools.reloc.org.apache.http.HttpEntity;
-import com.google.firebase.crashlytics.buildtools.reloc.org.apache.http.HttpResponse;
-import com.google.firebase.crashlytics.buildtools.reloc.org.apache.http.client.HttpClient;
-import com.google.firebase.crashlytics.buildtools.reloc.org.apache.http.client.methods.HttpPost;
-import com.google.firebase.crashlytics.buildtools.reloc.org.apache.http.impl.client.DefaultHttpClient;
 
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.ksoap2.SoapEnvelope;
-import org.ksoap2.serialization.SoapObject;
-import org.ksoap2.serialization.SoapSerializationEnvelope;
-import org.ksoap2.transport.HttpTransportSE;
 
-import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.UnsupportedEncodingException;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -107,7 +89,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TimeZone;
 
-import in.shadowfax.proswipebutton.ProSwipeButton;
 import retrofit2.Call;
 import retrofit2.Callback;
 
@@ -116,10 +97,12 @@ public class ItemOneFragment extends Fragment implements LocationListener {
     //private static ViewPager mPager;
     private static int currentPage = 0;
     protected Context context;
-    ProSwipeButton proSwipeBtn;
-
-    String isswipe, isBreakswipe;
+    //ProSwipeButton proSwipeBtn, awesome_btn_scanning;
+    Button proSwipeBtn, awesome_btn_scanning,breakSwipeBtn;
+    boolean isScanEnable = false;
+    String isswipe, isBreakswipe,finalQRCodeID = "0";
     boolean isChecked = false;
+    boolean isScannChecked = false;
     String formattedDate;
     ViewPager pager;
     String log_name, log_password;
@@ -146,8 +129,8 @@ public class ItemOneFragment extends Fragment implements LocationListener {
     Date oneWayTripDate2;
     SharedPreferences sharedPreferences;
     private static final int REQUEST_CAMERA = 1;
-    String total_work, total_rest, shift_status, shift_status1,remarkText;
-    ProSwipeButton breakSwipeBtn;
+    String total_work, total_rest, shift_status, shift_status1, remarkText;
+    //ProSwipeButton breakSwipeBtn;
     SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd");
     SimpleDateFormat df1 = new SimpleDateFormat("yyyy-MM-dd");
     String status1, lastCheckinDate, lastcheckoutDate, currentDateTime, shift_status_title;
@@ -180,7 +163,7 @@ public class ItemOneFragment extends Fragment implements LocationListener {
 
     String lastCheckInURL, todaysDateTimeString, todaysDateString, currentTime, userType;
     Date todaysDate;
-    String AddedBy, EmpId, PunchTime, Latitude, Longitude, PunchDate, Remark, punchType;
+    String AddedBy, EmpId, PunchTime, Latitude, Longitude, PunchDate, Remark, punchType,punchTypeBreak,punchTypeShift;
     ArrayList<LastCheckInResponse> lastCheckInResponseArrayList;
     String punchTime, punchDate, remark, latitude1, longitude1, photo, createdDate;
     int appAttendId, empID, addedBy;
@@ -194,10 +177,18 @@ public class ItemOneFragment extends Fragment implements LocationListener {
     Boolean isGpsEnable, isNetworkEnable;
     double currentLatitude = 0.0;
     double currentLongitude = 0.0;
-    String mprovider;
+    String mprovider,companyId,tenantId;
     String finalLocation;
     Geocoder geocoder;
     List<Address> addresses;
+    //MyApplicationClass myApplicationClass = (MyApplicationClass) getActivity().getApplicationContext();
+    String baseUrl;
+    public ItemOneFragment(String baseUrl) {
+        this.baseUrl = baseUrl;
+    }
+    public ItemOneFragment() {
+    }
+
 
     public static Date StringDateToDate(String StrDate) {
         Date dateToReturn = null;
@@ -233,13 +224,21 @@ public class ItemOneFragment extends Fragment implements LocationListener {
         count = 1;
         activity = (MainViewPagerActivity) getActivity();
     }
-
+    private void openGPSSettings() {
+        Intent intent = new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+        startActivity(intent);
+        System.exit(0);
+    }
     @RequiresApi(api = Build.VERSION_CODES.KITKAT)
     @Override
     public View onCreateView(final LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
 
         final View view = inflater.inflate(R.layout.fragment_one, container, false);
+
+        MyApplicationClass myApplicationClass =  (MyApplicationClass) requireContext().getApplicationContext();
+        baseUrl = myApplicationClass.getBaseUrl();
+        Log.e("baseUrl baseUrl baseUrl baseUrl ", "User " + baseUrl);
 
         sharedPreferences = getActivity().getSharedPreferences(PREFS_NAME, 0); // 0 - for private mode
         user_id = sharedPreferences.getString("user_id", "");
@@ -248,11 +247,14 @@ public class ItemOneFragment extends Fragment implements LocationListener {
         last_name = sharedPreferences.getString("last_name", "");
         employee_id = sharedPreferences.getString("employee_id", "");
         userType = sharedPreferences.getString("userType", "");
-        Log.e("user_id ", "111111" + user_id);
+        companyId = sharedPreferences.getString("companyId", "");
+        tenantId = sharedPreferences.getString("tenantId", "");
+        Log.e("user_id ", "User " + user_id);
         todaysDate = new Date();
         todaysDateTimeString = simpleDateFormat2.format(todaysDate);
         todaysDateString = simpleDateFormat3.format(todaysDate);
-        apiInterface = ApiClient.getClient().create(ApiInterface.class);
+
+        apiInterface = ApiClient.getClient(baseUrl).create(ApiInterface.class);
         System.out.println("todaysDateTimeString: " + todaysDateTimeString + " todaysDateString: " + todaysDateString);
 
         geocoder = new Geocoder(getActivity(), Locale.getDefault());
@@ -274,13 +276,13 @@ public class ItemOneFragment extends Fragment implements LocationListener {
             ex.printStackTrace();
         }
         mprovider = locationManager.getBestProvider(criteria, true);
-        if (Build.VERSION.SDK_INT >= 23) {
+       if (Build.VERSION.SDK_INT >= 23) {
 
             if (ActivityCompat.checkSelfPermission(getActivity(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED &&
                     ActivityCompat.checkSelfPermission(getActivity(), Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
 
-                requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, 1);
-                requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, 1);
+               // requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION}, 1);
+              //  requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, 1);
                 // Toast.makeText(getActivity(), "True 23", Toast.LENGTH_SHORT).show();
             } else {
                 //  startFusedLocation();
@@ -392,19 +394,24 @@ public class ItemOneFragment extends Fragment implements LocationListener {
         btn_deviceopen = view.findViewById(R.id.btn_deviceopen);
         spn_devices = view.findViewById(R.id.spn_devices);
         btn_deviceclose = view.findViewById(R.id.btn_deviceclose);
-        getDeviceList(user_id);
+      //  getDeviceList(user_id);
         txt_birthdayDays.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                Fragment fragment2 = new BirthdayListFragment();
+                Fragment fragment2 = new BirthdayListFragment(baseUrl);
                 FragmentTransaction transaction2 = getActivity().getSupportFragmentManager().beginTransaction();
                 transaction2.replace(R.id.frame_layout, fragment2);
                 transaction2.commit();
             }
         });
+        if (InternetConnection.checkConnection(getContext())) {
+            getDashboardData(user_id);
+            getLeaveStatus(user_id);
+        } else {
+            // ❌ No internet -> Show popup
+            InternetConnectionDialog.showNoInternetDialog(getContext());
+        }
 
-        getDashboardData(user_id);
-        getLeaveStatus(user_id);
 
         btn_deviceopen.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -457,7 +464,7 @@ public class ItemOneFragment extends Fragment implements LocationListener {
                     // case R.id.item1:
                     //Toast.makeText(getContext(), "Item 1 Selected", Toast.LENGTH_LONG).show();
                     // return true;
-                    case R.id.item2:
+                    /*case R.id.item2:
                         SharedPreferences settings = getActivity().getSharedPreferences(PREFS_NAME, 0); // 0 - for private mode
                         SharedPreferences.Editor editor = settings.edit();
                         editor.putBoolean("hasLoggedIn", false);
@@ -465,53 +472,45 @@ public class ItemOneFragment extends Fragment implements LocationListener {
 
                         Intent intent = new Intent(getActivity(), LoginActivity.class);
                         startActivity(intent);
-                        getActivity().finish();
-                        return true;
+                        getActivity().finish();*/
+                        //return true;
                 }
                 return true;
             }
         });
 
-        //getbannerApi();
-
-        //linearLayout = view.findViewById(R.id.img);
-        simpleChronometer = view.findViewById(R.id.simpleChronometer);
-
-        simpleChronometer.setOnChronometerTickListener(new Chronometer.OnChronometerTickListener() {
-            @Override
-            public void onChronometerTick(Chronometer chronometer) {
-                long time = SystemClock.elapsedRealtime() - chronometer.getBase();
-                int h = (int) (time / 3600000);
-                int m = (int) (time - h * 3600000) / 60000;
-
-                String t = (h < 10 ? "0" + h : h) + ":" + (m < 10 ? "0" + m : m);
-                chronometer.setText(t);
-            }
-        });
-
-        simpleChronometer.setBase(SystemClock.elapsedRealtime());
-        simpleChronometer.setText("00:00:00");
-        simpleChronometer.setVisibility(View.GONE);
 
         SharedPreferences pref3 = PreferenceManager.getDefaultSharedPreferences(getActivity());
         time_attendance_id = pref3.getString("timeid", "");
+        if (InternetConnection.checkConnection(getContext())) {
+            lastcheckin();
+        } else {
+            // ❌ No internet -> Show popup
+            InternetConnectionDialog.showNoInternetDialog(getContext());
+        }
 
-        lastcheckin();
+
+       /* SwipeButton breakSwipeBtn = (SwipeButton) view.findViewById(R.id.break_btn);
+        SwipeButton proSwipeBtn = (SwipeButton) view.findViewById(R.id.awesome_btn);
+        SwipeButton awesome_btn_scanning = (SwipeButton) view.findViewById(R.id.awesome_btn_scanning);*/
+
+        breakSwipeBtn = (Button) view.findViewById(R.id.break_btn);
+        proSwipeBtn = (Button) view.findViewById(R.id.awesome_btn);
+        awesome_btn_scanning = (Button) view.findViewById(R.id.awesome_btn_scanning);
 
 
-        breakSwipeBtn = view.findViewById(R.id.break_btn);
-        proSwipeBtn = (ProSwipeButton) view.findViewById(R.id.awesome_btn);
-        proSwipeBtn.setOnSwipeListener(new ProSwipeButton.OnSwipeListener() {
+
+        proSwipeBtn.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onSwipeConfirm() {
+            public void onClick(View view) {
                 if (isGpsEnable) {
                     // user has swiped the btn. Perform your async operation now
                     new Handler().postDelayed(new Runnable() {
                         @Override
                         public void run() {
-                            ActivityCompat.requestPermissions(getActivity(), new String[]{
-                                    Manifest.permission.CAMERA, Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, RequestPermissionCode);
-                            proSwipeBtn.showResultIcon(true, true);
+                            //  ActivityCompat.requestPermissions(getActivity(), new String[]{
+                            //        Manifest.permission.CAMERA, Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, RequestPermissionCode);
+                           // proSwipeBtn.showResultIcon(true, true);
                         }
                     }, 2000);
                     isswipe = "yes";
@@ -549,10 +548,13 @@ public class ItemOneFragment extends Fragment implements LocationListener {
                         public void onClick(View v) {
                             if (edt_code.getText().toString().length() > 1) {
                                 alertD.dismiss();
+                                //selfie image taken
                                 Intent intent1 = new Intent(getActivity(), ImagePreviewActivity.class);
                                 intent1.putExtra("FROM", "SHIFT");
-                                intent1.putExtra("REMARK", ""+edt_code.getText().toString());
+                                intent1.putExtra("REMARK", "" + edt_code.getText().toString());
                                 startActivityForResult(intent1, 100);
+
+
                             } else {
                                 edt_code.setError("Please enter remark first.");
                             }
@@ -563,42 +565,87 @@ public class ItemOneFragment extends Fragment implements LocationListener {
                     alertD.show();
                     //}
                 } else {
-                    proSwipeBtn.showResultIcon(false);
-                    Toast.makeText(getActivity(), "Please enable GPS.", Toast.LENGTH_SHORT).show();
+                   // proSwipeBtn.showResultIcon(false);
+                    displayLocationProviderDialog();
+                    // Toast.makeText(getActivity(), "Please enable GPS and restart the app.", Toast.LENGTH_SHORT).show();
+                    //openGPSSettings();
                 }
             }
         });
 
-        breakSwipeBtn.setOnSwipeListener(new ProSwipeButton.OnSwipeListener() {
+
+
+        awesome_btn_scanning.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onSwipeConfirm() {
+            public void onClick(View view) {
                 if (isGpsEnable) {
                     // user has swiped the btn. Perform your async operation now
                     new Handler().postDelayed(new Runnable() {
                         @Override
                         public void run() {
-                            ActivityCompat.requestPermissions(getActivity(), new String[]{
-                                    Manifest.permission.CAMERA, Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, RequestPermissionCode1);
-                            breakSwipeBtn.showResultIcon(true, true);
+                            // ActivityCompat.requestPermissions(getActivity(), new String[]{
+                            //       Manifest.permission.CAMERA, Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, RequestPermissionCode1);
+                           // awesome_btn_scanning.showResultIcon(true, true);
+                        }
+                    }, 2000);
+
+
+                    isswipe = "yes";
+
+                    LayoutInflater layoutInflater = LayoutInflater.from(getActivity());/// remark
+                    View promptView = layoutInflater.inflate(R.layout.layout_remark_dialog, null);
+
+                    final android.app.AlertDialog alertD = new android.app.AlertDialog.Builder(getActivity()).create();
+                    alertD.setCancelable(false);
+                    Button btnAdd1 = (Button) promptView.findViewById(R.id.btn_requestcode);
+                    EditText edt_code = (EditText) promptView.findViewById(R.id.edt_code);
+
+                    btnAdd1.setOnClickListener(new View.OnClickListener() {
+                        public void onClick(View v) {
+                            if (edt_code.getText().toString().length() > 1) {
+                                alertD.dismiss();
+                                //selfie image taken
+                                Intent intent1 = new Intent(getActivity(), ScannerActivity.class);
+                                intent1.putExtra("FROM", "SHIFT");
+                                intent1.putExtra("REMARK", "" + edt_code.getText().toString());
+                                startActivityForResult(intent1, 100);
+
+
+                            } else {
+                                edt_code.setError("Please enter remark first.");
+                            }
+                        }
+                    });
+
+                    alertD.setView(promptView);
+                    alertD.show();
+
+                }else{
+                   // breakSwipeBtn.showResultIcon(false, false);
+                    displayLocationProviderDialog();
+                    // Toast.makeText(getActivity(), "Please enable GPS and restart the app", Toast.LENGTH_SHORT).show();
+                    //  openGPSSettings();
+                }
+            }
+        });
+
+
+        breakSwipeBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                if (isGpsEnable) {
+                    // user has swiped the btn. Perform your async operation now
+                    new Handler().postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            // ActivityCompat.requestPermissions(getActivity(), new String[]{
+                            //       Manifest.permission.CAMERA, Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, RequestPermissionCode1);
+                            //breakSwipeBtn.showResultIcon(true, true);
                         }
                     }, 2000);
                     isBreakswipe = "yes";
 
-              /*  if (latitude == null && longitude == null) {
-                    final Dialog dialog = new Dialog(getContext());
-                    fromactivity = "yes";
-                    dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-                    dialog.setContentView(R.layout.custom);
-                    Button dialogButton = (Button) dialog.findViewById(R.id.btn_ok);
-                    dialogButton.setOnClickListener(new View.OnClickListener() {
-                        @Override
-                        public void onClick(View v) {
 
-                        }
-                    });
-                }
-                //end
-                else {*/
                     LayoutInflater layoutInflater = LayoutInflater.from(getActivity());/// remark
                     View promptView = layoutInflater.inflate(R.layout.layout_remark_dialog, null);
 
@@ -613,7 +660,7 @@ public class ItemOneFragment extends Fragment implements LocationListener {
                                 alertD.dismiss();
                                 Intent intent1 = new Intent(getActivity(), ImagePreviewActivity.class);
                                 intent1.putExtra("FROM", "BREAK");
-                                intent1.putExtra("REMARK", ""+edt_code.getText().toString());
+                                intent1.putExtra("REMARK", "" + edt_code.getText().toString());
                                 startActivityForResult(intent1, 200);
                             } else {
                                 edt_code.setError("Please enter remark first.");
@@ -622,13 +669,15 @@ public class ItemOneFragment extends Fragment implements LocationListener {
                     });
                     alertD.setView(promptView);
                     alertD.show();
-                    //}
+
                 } else {
-                    breakSwipeBtn.showResultIcon(false, false);
-                    Toast.makeText(getActivity(), "Please enable GPS.", Toast.LENGTH_SHORT).show();
+                  //  breakSwipeBtn.showResultIcon(false, false);
+                    displayLocationProviderDialog();
+                    // Toast.makeText(getActivity(), "Please enable GPS and restart the app", Toast.LENGTH_SHORT).show();
                 }
             }
         });
+
 
         return view;
     }
@@ -725,17 +774,31 @@ public class ItemOneFragment extends Fragment implements LocationListener {
     private void getDashboardData(String user_id) {
         Call<Dashboard> call = apiInterface.getDashboard(user_id);
         call.enqueue(new Callback<Dashboard>() {
+
             @Override
             public void onResponse(Call<Dashboard> call, retrofit2.Response<Dashboard> response) {
 
                 Log.e("REsponse ", "e " + response.body());
                 Dashboard dashboard = response.body();
-                txt_presentDays.setText("Present : " + dashboard.getPresentDays().toString());
-                txt_absentDays.setText("Absent : " + dashboard.getAbsentDays().toString());
-                txt_birthdayDays.setText("Birthday : " + dashboard.getBirthdayList().size());
-                txt_mobilePunch.setText("Mobile Punches : " + dashboard.getMobilePunches());
 
-
+                if(isAdded()) {
+                    txt_presentDays.setText(getString(R.string.present, dashboard.getPresentDays().toString()));
+                    txt_absentDays.setText(getString(R.string.absent, dashboard.getAbsentDays().toString()));
+                    txt_birthdayDays.setText(getString(R.string.birthdays, dashboard.getBirthdayList().size()));
+                    txt_mobilePunch.setText(getString(R.string.mobile_punches, dashboard.getMobilePunches().toString()));
+                }else{
+                    Log.e("FragmentError", "Fragment is not attached to activity");
+                }
+                isScanEnable = dashboard.getQRCodeScan();
+                Log.e("IsScannEnable",""+isScanEnable);
+                //check for Scan button is enable
+                if (dashboard.getQRCodeScan()) {
+                    awesome_btn_scanning.setVisibility(View.VISIBLE);
+                    proSwipeBtn.setVisibility(View.GONE);
+                } else {
+                    awesome_btn_scanning.setVisibility(View.GONE);
+                    proSwipeBtn.setVisibility(View.VISIBLE);
+                }
             }
 
             @Override
@@ -753,40 +816,40 @@ public class ItemOneFragment extends Fragment implements LocationListener {
             public void onResponse(Call<LeaveSummarymain> call, retrofit2.Response<LeaveSummarymain> response) {
 //                Log.e("REsponse ", "leavese " + response.body().getData().size());
 
-                    Log.e("REsponse ", "leavese " + response.body());
-                    if(response.body().getStatus()) {
-                        Double ltaken = 0.0, lEligible = 0.0, tBalance = 0.0;
-                        try {
-                            for (int i = 0; i < response.body().getData().size(); i++) {
-                                ltaken = ltaken + response.body().getData().get(i).getLeavesTaken();
-                                lEligible = lEligible + response.body().getData().get(i).getEligibleLeaves();
-                                tBalance = tBalance + response.body().getData().get(i).getLeaveBalance();
-                            }
-
-                            Log.e("Taken " + ltaken + " elegible " + lEligible, "Balanced " + tBalance);
-
-                            txt_takenLeaves.setText("" + ltaken);
-                            txt_eleigibleLeavs.setText("" + lEligible);
-                            txt_balanceLeaves.setText("" + tBalance);
-
-                            leavLayout.setOnClickListener(new View.OnClickListener() {
-                                @Override
-                                public void onClick(View view) {
-                                    Fragment fragment = new LeaveStatusSummeryFragment();
-                                    FragmentTransaction transaction = getActivity().getSupportFragmentManager().beginTransaction();
-                                    transaction.replace(R.id.frame_layout, fragment);
-                                    transaction.commit();
-                                }
-                            });
-                        } catch (Exception ex) {
-                            ex.printStackTrace();
+                Log.e("REsponse ", "leavese " + response.body());
+                if (response.body().getStatus()) {
+                    Double ltaken = 0.0, lEligible = 0.0, tBalance = 0.0;
+                    try {
+                        for (int i = 0; i < response.body().getData().size(); i++) {
+                            ltaken = ltaken + response.body().getData().get(i).getLeavesTaken();
+                            lEligible = lEligible + response.body().getData().get(i).getEligibleLeaves();
+                            tBalance = tBalance + response.body().getData().get(i).getLeaveBalance();
                         }
-                    }else{
-                        txt_takenLeaves.setText("0");
-                        txt_eleigibleLeavs.setText("0");
-                        txt_balanceLeaves.setText("0");
-                        Toast.makeText(getActivity(), "Try after some time.", Toast.LENGTH_SHORT).show();
+
+                        Log.e("Taken " + ltaken + " elegible " + lEligible, "Balanced " + tBalance);
+
+                        txt_takenLeaves.setText("" + ltaken);
+                        txt_eleigibleLeavs.setText("" + lEligible);
+                        txt_balanceLeaves.setText("" + tBalance);
+
+                        leavLayout.setOnClickListener(new View.OnClickListener() {
+                            @Override
+                            public void onClick(View view) {
+                                Fragment fragment = new LeaveStatusSummeryFragment(baseUrl);
+                                FragmentTransaction transaction = getActivity().getSupportFragmentManager().beginTransaction();
+                                transaction.replace(R.id.frame_layout, fragment);
+                                transaction.commit();
+                            }
+                        });
+                    } catch (Exception ex) {
+                        ex.printStackTrace();
                     }
+                } else {
+                    txt_takenLeaves.setText("0");
+                    txt_eleigibleLeavs.setText("0");
+                    txt_balanceLeaves.setText("0");
+                    //Toast.makeText(getActivity(), "Try after some time.", Toast.LENGTH_SHORT).show();
+                }
 
             }
 
@@ -862,7 +925,7 @@ public class ItemOneFragment extends Fragment implements LocationListener {
             case RequestPermissionCode:
                 Intent intent = new Intent(getActivity(), ImagePreviewActivity.class);
                 intent.putExtra("FROM", "SHIFT");
-                startActivityForResult(intent, 100);
+                //startActivityForResult(intent, 100);
                 /*Intent intent = new Intent();
                 intent.setAction(MediaStore.ACTION_IMAGE_CAPTURE);
                 startActivityForResult(intent, REQUEST_CAMERA);*/
@@ -872,7 +935,7 @@ public class ItemOneFragment extends Fragment implements LocationListener {
             case RequestPermissionCode1:
                 Intent intent1 = new Intent(getActivity(), ImagePreviewActivity.class);
                 intent1.putExtra("FROM", "BREAK");
-                startActivityForResult(intent1, 200);
+              //  startActivityForResult(intent1, 200);
                 break;
         }
     }
@@ -882,59 +945,146 @@ public class ItemOneFragment extends Fragment implements LocationListener {
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
 
+        //if (isScanEnable) {
+          /*  IntentResult result = IntentIntegrator.parseActivityResult(requestCode, resultCode, data);//get scanning string here
+            if (result != null) {
+                if (result.getContents() == null) {
+                    Toast.makeText(getContext(), "Cancelled", Toast.LENGTH_LONG).show();
+                } else {
+
+                    String code = result.getContents();
+                    Log.e("Scanned data",""+code);
+                    Toast.makeText(getContext(), "Scanned : " + result.getContents(), Toast.LENGTH_LONG).show();
+                }
+            }*/
+        //}
         todaysDate = new Date();
         todaysDateTimeString = simpleDateFormat2.format(todaysDate);
         todaysDateString = simpleDateFormat3.format(todaysDate);
         currentTime = todaysDateTimeString.replace(todaysDateString, "");
         currentTime = checkString(currentTime);
         System.out.println("todaysDateTimeString: " + todaysDateTimeString + " todaysDateString: " + todaysDateString + " currentTime: " + currentTime);
+        sharedPreferences = getActivity().getSharedPreferences(PREFS_NAME, 0); // 0 - for private mode
+        String punchTypeNew = sharedPreferences.getString("punchType", "");
+        String punchTypeBreak = sharedPreferences.getString("punchTypeBreak", "");
+        String punchTypeShift = sharedPreferences.getString("punchTypeShift", "");
+        if (requestCode == 100) { //break
 
-        if (requestCode == 100) {
-            System.out.println("message = " + data.getStringExtra("MESSAGE"));
-            if (data != null) {
-                String message = data.getStringExtra("MESSAGE");
-                String REMARK = data.getStringExtra("REMARK");
-                Log.e("Statuss Finaaaallllll","Fnal   "+shift_status1);
-                image = data.getStringExtra("MESSAGE");
-                if (!TextUtils.isEmpty(message)) {
-                    System.out.println("message = " + message);
-                    if (image != null) {
-                        System.out.println("Shift  latitude = " + currentLatitude);
-                        System.out.println("Shift  latitude = " + currentLongitude);
-                        if (currentLatitude != 0.0 && currentLongitude != 0.0) {
-                            //if (count == 1) {
-                            isBreakswipe = "yes";
-                            if (isChecked == false) {
-                                System.out.println("Shift Srtst Response = ");
+            finalQRCodeID = "0";
+            if(isScanEnable) {//if scan
+                System.out.println("QRCODE = " + data.getStringExtra("QRCODE"));
+                if (data != null) {
+                    String qrCode = data.getStringExtra("QRCODE");
+                    String REMARK = data.getStringExtra("REMARK");//image
+                    Log.e("Statuss Finaaaallllll", "Fnal   " + shift_status1);
+                    Log.e("punchTypeNew", "Fnal   " + punchTypeNew);
 
-                           //     shift_status1 = "shift_end";
-                                shift_status1 = "shift_start";
 
-                                isswipe = "no";
-                               checkin(REMARK);
-                                isChecked = true;
-                            } else {
-                                System.out.println("Shifft Srtst Response = ");
-                             //   shift_status1 = "shift_start";
-                                shift_status1 = "shift_end";
-                                //timezoneL.toString()
-                                System.out.println("Break end1");
-                                checkin(REMARK);
-                                //checkout(timezoneL);
-                                isChecked = false;
-                            }
-                        } /*else {
+                    String[] splitQr = qrCode.split("_");
+
+                    finalQRCodeID = splitQr[0];
+                    if (!TextUtils.isEmpty(qrCode)) {
+                        System.out.println("qrcode = " + qrCode);
+                            System.out.println("Shift  latitude = " + currentLatitude);
+                            System.out.println("Shift  latitude = " + currentLongitude);
+                            System.out.println("isScannChecked = " + isScannChecked);
+                            if (currentLatitude != 0.0 && currentLongitude != 0.0) {
+                                //if (count == 1) {
+                                isBreakswipe = "yes";
+                               // if (punchType.equals("shift_end")) {
+                                if(punchTypeShift.equals("shift_end")){
+                                    System.out.println("Shift Srtst Response = ");
+
+                                    //     shift_status1 = "shift_end";
+                                    shift_status1 = "shift_start";
+
+                                    isswipe = "no";
+                                    newCheckIn(REMARK);
+                                    isScannChecked = true;
+                                }else if(punchTypeShift.equals("shift_start")){
+                                    System.out.println("Shifft End Response = ");
+                                    //   shift_status1 = "shift_start";
+                                    shift_status1 = "shift_end";
+                                    //timezoneL.toString()
+
+                                    newCheckIn(REMARK);
+                                    //checkout(timezoneL);
+                                    isScannChecked = false;
+                                }else{
+                                    System.out.println("Shift Srtst Response = ");
+
+                                    //     shift_status1 = "shift_end";
+                                    shift_status1 = "shift_start";
+
+                                    isswipe = "no";
+                                    newCheckIn(REMARK);
+                                    isScannChecked = true;
+                                }
+                            } /*else {
                             Intent gpsOptionsIntent = new Intent(
                                     android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS);
                             startActivity(gpsOptionsIntent);
                         }*/
-                        System.out.println("SHIFTT STATSTSTATS ATS "+shift_status1);
+                            System.out.println("SHIFTT STATSTSTATS ATS " + shift_status1);
+
+                    }
+                }
+            }else{
+                System.out.println("message = " + data.getStringExtra("MESSAGE"));
+                if (data != null) {
+                    String message = data.getStringExtra("MESSAGE");
+                    String REMARK = data.getStringExtra("REMARK");
+                    Log.e("Statuss Finaaaallllll", "Fnal   " + shift_status1);
+                    image = data.getStringExtra("MESSAGE");
+                    if (!TextUtils.isEmpty(message)) {
+                        System.out.println("message = " + message);
+                        if (image != null) {
+                            System.out.println("Shift  latitude = " + currentLatitude);
+                            System.out.println("Shift  latitude = " + currentLongitude);
+                            if (currentLatitude != 0.0 && currentLongitude != 0.0) {
+                                //if (count == 1) {
+                                isBreakswipe = "yes";
+                                if (punchTypeShift.equals("shift_end")) {
+                                    System.out.println("Shift Srtst Response = ");
+
+                                    //     shift_status1 = "shift_end";
+                                    shift_status1 = "shift_start";
+
+                                    isswipe = "no";
+                                    newCheckIn(REMARK);
+                                    isChecked = true;
+                                } else if(punchTypeShift.equals("shift_start")){
+                                    System.out.println("Shifft End Response = ");
+                                    //   shift_status1 = "shift_start";
+                                    shift_status1 = "shift_end";
+                                    //timezoneL.toString()
+                                    System.out.println("Break end1");
+                                    newCheckIn(REMARK);
+                                    //checkout(timezoneL);
+                                    isChecked = false;
+                                }else{
+                                    System.out.println("Shift Srtst Response = ");
+
+                                    //     shift_status1 = "shift_end";
+                                    shift_status1 = "shift_start";
+
+                                    isswipe = "no";
+                                    newCheckIn(REMARK);
+                                    isChecked = true;
+                                }
+                            } /*else {
+                            Intent gpsOptionsIntent = new Intent(
+                                    android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+                            startActivity(gpsOptionsIntent);
+                        }*/
+                            System.out.println("SHIFTT STATSTSTATS ATS " + shift_status1);
+                        }
                     }
                 }
             }
         }
 
-        if (requestCode == 200) {
+        if (requestCode == 200) { //break
             if (data != null) {
                 String message = data.getStringExtra("MESSAGE");
                 image = data.getStringExtra("MESSAGE");
@@ -944,25 +1094,39 @@ public class ItemOneFragment extends Fragment implements LocationListener {
                     if (image != null) {
                         if (currentLatitude != 0.0 && currentLongitude != 0.0) {
                             shift_status1 = "";
-                            if (isBreakChecked == true) {
-                                shift_status1 = "break_end";
-                                System.out.println("Break end1");
-                                checkin(REMARK);
-                                isBreakChecked = false;
-                            } else {
-                                isBreakswipe = "no";
+                            if (punchTypeBreak.equals("break_end")) {
+                                System.out.println("break Srtst Response = ");
+
+                                //     shift_status1 = "shift_end";
                                 shift_status1 = "break_start";
-                                //timezoneL.toString();
-                                System.out.println("Break start1");
-                                checkin(REMARK);
+
+                                isswipe = "no";
+                                newCheckIn(REMARK);
+                                isChecked = true;
+                            } else if(punchTypeBreak.equals("break_start")){
+                                System.out.println("break End Response = ");
+                                //   shift_status1 = "shift_start";
+                                shift_status1 = "break_end";
+                                //timezoneL.toString()
+                                System.out.println("Break end1");
+                                newCheckIn(REMARK);
                                 //checkout(timezoneL);
-                                isBreakChecked = true;
+                                isChecked = false;
+                            }else{
+                                System.out.println("Shift Srtst Response = ");
+
+                                //     shift_status1 = "shift_end";
+                                shift_status1 = "break_start";
+
+                                isswipe = "no";
+                                newCheckIn(REMARK);
+                                isChecked = true;
                             }
                         }/* else {
                             Intent gpsOptionsIntent = new Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS);
                             startActivity(gpsOptionsIntent);
                         }*/
-                        System.out.println("SHIFTT STATSTSTATS ATS "+shift_status1);
+                        System.out.println("SHIFTT STATSTSTATS ATS " + shift_status1);
                     }
                 }
             }
@@ -970,7 +1134,7 @@ public class ItemOneFragment extends Fragment implements LocationListener {
     }
 
     private void lastcheckin() {
-        lastCheckInURL = AppURLs.LAST_CHECK_IN + "?id=" + user_id;
+        lastCheckInURL = baseUrl + AppURLs.LAST_CHECK_IN + "?id=" + user_id;
         System.out.println("C= " + lastCheckInURL);
         RequestQueue MyRequestQueue = Volley.newRequestQueue(getActivity());
         JsonArrayRequest jsonArrayRequest = new JsonArrayRequest(
@@ -1014,6 +1178,11 @@ public class ItemOneFragment extends Fragment implements LocationListener {
                                     lastCheckInResponse.setPunchType(punchType);
 
                                     lastCheckInResponseArrayList.add(lastCheckInResponse);
+
+                                 //   SharedPreferences settings = getActivity().getSharedPreferences(PREFS_NAME, 0); // 0 - for private mode
+                                    SharedPreferences.Editor editor = sharedPreferences.edit();
+                                    editor.putString("punchType", punchType);
+                                    editor.apply();
                                 }
 
                                 System.out.println("lastCheckInResponseArrayList: " + lastCheckInResponseArrayList.size());
@@ -1054,32 +1223,92 @@ public class ItemOneFragment extends Fragment implements LocationListener {
             int size1 = lastCheckInResponseArrayList.size();
 
             punchType = checkString(lastCheckInResponseArrayList.get(size1 - 1).getPunchType());
+
+
+           // String arr[] = new String[lastCheckInResponseArrayList.size()];
+
+            for(int i=0;i<lastCheckInResponseArrayList.size();i++){
+
+                if(lastCheckInResponseArrayList.get(i).getPunchType().contains("shift")){
+                    punchTypeShift = checkString(lastCheckInResponseArrayList.get(i).getPunchType());
+
+                   // arr[i] = punchTypeShift = checkString(lastCheckInResponseArrayList.get(i).getPunchType());
+
+                }
+
+
+
+                if (lastCheckInResponseArrayList.get(i).getPunchType().contains("break")) {
+                    punchTypeBreak = checkString(lastCheckInResponseArrayList.get(i).getPunchType());
+                }else{
+                    punchTypeBreak = "";
+                }
+            }
+           // SharedPreferences settings = getActivity().getSharedPreferences(PREFS_NAME, 0); // 0 - for private mode
+            SharedPreferences.Editor editor = sharedPreferences.edit();
+            editor.putString("punchTypeShift", punchTypeShift);
+            editor.putString("punchTypeBreak", punchTypeBreak);
+            editor.apply();
+      /*  for(int i=0;i<arr.length;i++){
+            Log.e("Arr", "type  " + arr[i]);
+        }*/
             Log.e("PunchType", "type  " + punchType);
-            if (punchType.equals("shift_start")) {
-                isBreakChecked = false;
-                proSwipeBtn.setText("SWIPE TO END SHIFT");
-                breakSwipeBtn.setVisibility(View.VISIBLE);
-                breakSwipeBtn.setText("Start Break");
-            } else if (punchType.equals("break_start")) {
-                isBreakChecked = true;
-                proSwipeBtn.setText("SWIPE TO END SHIFT");
-                breakSwipeBtn.setVisibility(View.VISIBLE);
-                breakSwipeBtn.setText("End Break");
-            } else if (punchType.equals("break_end")) {
-                isBreakChecked = false;
-                proSwipeBtn.setText("SWIPE TO END SHIFT");
-                breakSwipeBtn.setVisibility(View.VISIBLE);
-                breakSwipeBtn.setText("Start Break");
-            } else {
+            Log.e("punchTypeShift", "type  " + punchTypeShift);
+            Log.e("punchTypeBreak", "type  " + punchTypeBreak);
+
+
+            if(punchTypeShift.equals("shift_start")){
+
+                if (isAdded()) {
+                    //  proSwipeBtn.setText("SWIPE TO END SHIFT");
+                    proSwipeBtn.setText(getText(R.string.shiftend_btn));
+                    breakSwipeBtn.setVisibility(View.VISIBLE);
+
+                    awesome_btn_scanning.setText(R.string.shiftend_btn);
+                }
+
+            }else if(punchTypeShift.equals("shift_end")){
+
+                if (isAdded()) {
+                    breakSwipeBtn.setVisibility(View.GONE);
+                    proSwipeBtn.setText(R.string.shiftstart_btn);
+
+                    awesome_btn_scanning.setText(R.string.shiftstart_scan_btn);
+                }
+            }else{
+                if (isAdded()) {
+                    breakSwipeBtn.setVisibility(View.GONE);
+                    proSwipeBtn.setText(R.string.shiftstart_btn);
+
+                    awesome_btn_scanning.setText(getText(R.string.shiftstart_scan_btn));
+                }
+            }
+
+
+            if(punchTypeBreak.equals("break_start")){
+                if (isAdded()) {
+
+                    breakSwipeBtn.setText(R.string.endbreak_btn);
+                }
+
+            }else if(punchTypeBreak.equals("break_end")){
+                if (isAdded()) {
+                    breakSwipeBtn.setText(R.string.startbreak_btn);
+                }
+            }else{
+                if (isAdded()) {
+                    breakSwipeBtn.setText(R.string.startbreak_btn);
+                }
+            }
+
+        } else {
+            if (isAdded()) {
+                Log.e("PunchType", "type  " + punchType);
                 isBreakChecked = false;
                 breakSwipeBtn.setVisibility(View.GONE);
-                proSwipeBtn.setText("SWIPE TO START SHIFT");
+
+                awesome_btn_scanning.setText(R.string.shiftstart_scan_btn);
             }
-        } else {
-            Log.e("PunchType", "type  " + punchType);
-            isBreakChecked = false;
-            breakSwipeBtn.setVisibility(View.GONE);
-            proSwipeBtn.setText("SWIPE TO START SHIFT");
         }
 
     }
@@ -1087,116 +1316,170 @@ public class ItemOneFragment extends Fragment implements LocationListener {
     //1 minute = 60 seconds
     //1 hour = 60 x 60 = 3600 seconds
     //1 day = 3600 x 24 = 86400 seconds
+    private void newCheckIn(String REMARK) {
 
-    public long printDifference(Date startDate, Date endDate) {
-        //milliseconds
-        long different = endDate.getTime() - startDate.getTime();
+        if (InternetConnection.checkConnection(getContext())) {
 
-        System.out.println("startDate : " + startDate);
-        System.out.println("endDate : " + endDate);
-        System.out.println("different : " + different);
-        System.out.println("SystemClock() = " + (SystemClock.elapsedRealtime() + different));
+            progressBar.setVisibility(View.VISIBLE);
 
-        long secondsInMilli = 1000;
-        long minutesInMilli = secondsInMilli * 60;
-        long hoursInMilli = minutesInMilli * 60;
-        long daysInMilli = hoursInMilli * 24;
 
-        if (!total_work.equals("00:00")) {
-            String[] values = total_work.split(":");
-            String f = values[0];
-            String e = values[1];
+            // Prepare request params
+            Map<String, String> params = new HashMap<>();
+            System.out.println("checkinparams1: " + "user_id: " + user_id + " location_lat:" + currentLatitude + " location_long:" + currentLongitude + " PunchDate:" + currentTime + " PunchTime:" + todaysDateString + " QRCodeId:" + finalQRCodeID);
+            System.out.println("PunchTime " + currentTime);
+            System.out.println("Latitude " + currentLatitude);
+            System.out.println("Longitude " + currentLongitude);
+            System.out.println("PunchDate " + todaysDateString);
+            System.out.println("Remark " + REMARK);
+            System.out.println("punchType " + shift_status1);
+            System.out.println("QRCodeId  " + finalQRCodeID);
+            System.out.println("ImageData " + "");
+            System.out.println("Location " + finalLocation);
+            System.out.println("isScanEnable " + isScanEnable);
+            System.out.println("CompanyId " + companyId);
+            System.out.println("tenantId " + tenantId);
 
-            hours = Integer.parseInt(f);
-            minutes = Integer.parseInt(e);
+            params.put("AddedBy", user_id);
+            params.put("EmpId", user_id);
+            params.put("PunchTime", currentTime);
+            params.put("Latitude", "" + currentLatitude);
+            params.put("Longitude", "" + currentLongitude);
+            params.put("PunchDate", todaysDateString);   // MM/DD/YYYY
+            params.put("Remark", REMARK);
+            params.put("TenantId", tenantId);
+            params.put("CompanyId", companyId);
+            params.put("punchType", shift_status1);
+            params.put("Location", "" + finalLocation);
 
-            System.out.println("minutes: " + minutes);
+            if (isScanEnable) {
+                params.put("QRCodeId", finalQRCodeID);
+                params.put("ImageData", "");
+            } else {
+                params.put("QRCodeId", finalQRCodeID);
+                params.put("ImageData", image);
+            }
+
+// Retrofit API call
+            Call<CheckInResponse> call = apiInterface.checkIn(params);
+            call.enqueue(new retrofit2.Callback<CheckInResponse>() {
+                @Override
+                public void onResponse(Call<CheckInResponse> call, retrofit2.Response<CheckInResponse> response) {
+                    progressBar.setVisibility(View.GONE);
+
+                    if (response.isSuccessful() && response.body() != null) {
+                        CheckInResponse CheckInResponse = response.body();
+                        String message = CheckInResponse.getMessage();
+                        boolean status = CheckInResponse.isStatus();
+
+                        CheckInResponse.Data obj = CheckInResponse.getData();
+                        EmpId = obj.empId;
+                        PunchTime = obj.punchTime;
+                        Latitude = obj.latitude;
+                        Longitude = obj.longitude;
+                        PunchDate = obj.punchDate;
+                        Remark = obj.remark;
+                        punchType = obj.punchType;
+
+                        if (punchType.equals("shift_start")) {
+                            isBreakChecked = false;
+                            proSwipeBtn.setText(getText(R.string.shiftend_btn));
+                            breakSwipeBtn.setVisibility(View.VISIBLE);
+                            breakSwipeBtn.setText(R.string.startbreak_btn);
+
+                            new AlertDialog.Builder(getActivity())
+                                    .setCancelable(false)
+                                    .setMessage("" + message)
+                                    .setPositiveButton(android.R.string.ok, null)
+                                    .show();
+
+                        } else if (punchType.equals("break_start")) {
+                            isBreakChecked = true;
+                            proSwipeBtn.setText(getText(R.string.shiftend_btn));
+                            breakSwipeBtn.setVisibility(View.VISIBLE);
+                            breakSwipeBtn.setText(R.string.endbreak_btn);
+
+                            new AlertDialog.Builder(getActivity())
+                                    .setCancelable(false)
+                                    .setMessage("" + message)
+                                    .setPositiveButton(android.R.string.ok, null)
+                                    .show();
+
+                        } else if (punchType.equals("break_end")) {
+                            isBreakChecked = false;
+                            proSwipeBtn.setText(getText(R.string.shiftend_btn));
+                            breakSwipeBtn.setVisibility(View.VISIBLE);
+                            breakSwipeBtn.setText(R.string.startbreak_btn);
+
+                            new AlertDialog.Builder(getActivity())
+                                    .setCancelable(false)
+                                    .setMessage("" + message)
+                                    .setPositiveButton(android.R.string.ok, null)
+                                    .show();
+
+                        } else if (punchType.equals("shift_end")) {
+                            isBreakChecked = false;
+                            proSwipeBtn.setText(getText(R.string.shiftend_btn));
+                            breakSwipeBtn.setVisibility(View.VISIBLE);
+                            breakSwipeBtn.setText(R.string.startbreak_btn);
+
+                            new AlertDialog.Builder(getActivity())
+                                    .setCancelable(false)
+                                    .setMessage("" + message)
+                                    .setPositiveButton(android.R.string.ok, null)
+                                    .show();
+
+                        } else {
+                            isBreakChecked = false;
+                            breakSwipeBtn.setVisibility(View.GONE);
+                            proSwipeBtn.setText(getString(R.string.checkin_btn));
+
+                            new AlertDialog.Builder(getActivity())
+                                    .setCancelable(false)
+                                    .setMessage("" + message)
+                                    .setPositiveButton(android.R.string.ok, null)
+                                    .show();
+                        }
+
+                        lastcheckin();
+
+                    } else {
+                        Log.e("RetrofitError", "Response not successful: " + response.message());
+                    }
+                }
+
+                @Override
+                public void onFailure(Call<CheckInResponse> call, Throwable t) {
+                    progressBar.setVisibility(View.GONE);
+                    Log.e("RetrofitError", "Failure: " + t.getMessage());
+                }
+            });
+
+
+        } else {
+            // ❌ No internet -> Show popup
+            InternetConnectionDialog.showNoInternetDialog(getContext());
         }
-
-        long elapsedDays = different / daysInMilli;
-        different = different % daysInMilli;
-
-        long elapsedHours = different / hoursInMilli;
-        different = different % hoursInMilli;
-
-        long elapsedMinutes = different / minutesInMilli;
-        different = different % minutesInMilli;
-
-        long elapsedSeconds = different / secondsInMilli;
-
-        System.out.println("elapsedMinutes: " + elapsedMinutes);
-        elapsedMinutes = Math.abs(elapsedMinutes);
-        System.out.println("elapsedMinutes1: " + elapsedMinutes);
-
-
-        //new code
-        elapsedHours = elapsedHours + hours;
-        elapsedMinutes = elapsedMinutes + minutes;
-
-        if (elapsedMinutes > 60) {
-            long hours1 = elapsedMinutes / 60;
-            elapsedMinutes = elapsedMinutes % 60;
-
-            elapsedHours = elapsedHours + hours1;
-        }
-        //end code
-
-        //new code for 2 digits
-        String f1 = String.valueOf(elapsedHours);
-        String e1 = String.valueOf(elapsedMinutes);
-
-        System.out.println("first word : " + f1 + " end : " + e1);
-        if (f1.length() < 2) {
-            f1 = "0" + f1;
-        }
-
-        if (e1.length() < 2) {
-            e1 = "0" + e1;
-        }
-
-        String total_work1 = f1 + ":" + e1;
-        //end
-
-        int elapsedTimeMilliseconds = (int) (elapsedHours * 60 * 60 * 1000
-                + elapsedMinutes * 60 * 1000
-                + elapsedSeconds * 1000);
-
-        System.out.println("hours: " + elapsedHours + " minutes: " + elapsedMinutes);
-
-        System.out.println("SystemClock.elapsedRealtime() = " + SystemClock.elapsedRealtime());
-        System.out.printf("%d days, %d hours, %d minutes, %d seconds%n", elapsedDays, elapsedHours, elapsedMinutes, elapsedSeconds);
-
-        return different;
     }
 
-    private int getCurrentTimeZone() {
-        String displayName = TimeZone.getDefault().getDisplayName();
-        System.out.println("displayName = " + displayName);
-
-        TimeZone tz = TimeZone.getTimeZone("GMT+07:00");
-        Calendar c = Calendar.getInstance(tz);
-        System.out.println("C  = " + c.getTime());
-
-        String time = String.format("%02d", c.get(Calendar.HOUR_OF_DAY)) + ":" + String.format("%02d", c.get(Calendar.MINUTE)) + ":" + String.format("%02d", c.get(Calendar.SECOND)) + ":" +
-                String.format("%03d", c.get(Calendar.MILLISECOND));
-        System.out.println("time = " + time);
-        return 0;
-    }
-
-    private void checkin(String REMARK) {
+    /*private void checkin(String REMARK) {
         progressBar.setVisibility(View.VISIBLE);
         RequestQueue MyRequestQueue = Volley.newRequestQueue(getActivity());
-        System.out.println("check in URL: " + AppURLs.IN_PUNCH_API);
+        System.out.println("check in URL: " +baseUrl+ AppURLs.IN_PUNCH_API);
         System.out.println("REMARK  gettoing  : " + REMARK);
         System.out.println("REMARK  gettoing  : " + shift_status1);
-        StringRequest stringRequest = new StringRequest(Request.Method.POST, AppURLs.IN_PUNCH_API, new Response.Listener<String>() {
+        StringRequest stringRequest = new StringRequest(Request.Method.POST, baseUrl+AppURLs.IN_PUNCH_API, new Response.Listener<String>() {
             @Override
             public void onResponse(String response) {
                 System.out.println("Checkin Response = " + response);
                 progressBar.setVisibility(View.GONE);
                 try {
-                    JSONObject obj = new JSONObject(response);
-                    AddedBy = obj.getString("AddedBy");
+                    //JSONObject obj = new JSONObject(response);
+
+                    JSONObject jsonObject = new JSONObject(response);
+                    String message = jsonObject.getString("Message");
+                    boolean status = jsonObject.getBoolean("Status");
+
+                    JSONObject obj = jsonObject.getJSONObject("Data");
                     EmpId = obj.getString("EmpId");
                     PunchTime = obj.getString("PunchTime");
                     Latitude = obj.getString("Latitude");
@@ -1207,13 +1490,14 @@ public class ItemOneFragment extends Fragment implements LocationListener {
 
                     if (punchType.equals("shift_start")) {
                         isBreakChecked = false;
-                        proSwipeBtn.setText("SWIPE TO END SHIFT");
+                     //   proSwipeBtn.setText("SWIPE TO END SHIFT");
+                        proSwipeBtn.setText(getText(R.string.shiftend_btn));
                         breakSwipeBtn.setVisibility(View.VISIBLE);
-                        breakSwipeBtn.setText("Start Break");
-
+                        breakSwipeBtn.setText(R.string.startbreak_btn);
+                        //proSwipeBtn.showResultIcon(true);
                         new AlertDialog.Builder(getActivity())
                                 .setCancelable(false)
-                                .setMessage("Shift started successfully.")
+                                .setMessage(""+message)
                                 .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
                                     public void onClick(DialogInterface dialog, int which) {
                                         //   finish();
@@ -1225,13 +1509,13 @@ public class ItemOneFragment extends Fragment implements LocationListener {
 
                     } else if (punchType.equals("break_start")) {
                         isBreakChecked = true;
-                        proSwipeBtn.setText("SWIPE TO END SHIFT");
+                        proSwipeBtn.setText(getText(R.string.shiftend_btn));
                         breakSwipeBtn.setVisibility(View.VISIBLE);
-                        breakSwipeBtn.setText("End Break");
-
+                        breakSwipeBtn.setText(R.string.endbreak_btn);
+                        //proSwipeBtn.showResultIcon(true);
                         new AlertDialog.Builder(getActivity())
                                 .setCancelable(false)
-                                .setMessage("Break started successfully.")
+                                .setMessage(""+message)
                                 .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
                                     public void onClick(DialogInterface dialog, int which) {
                                         //   finish();
@@ -1243,13 +1527,13 @@ public class ItemOneFragment extends Fragment implements LocationListener {
 
                     } else if (punchType.equals("break_end")) {
                         isBreakChecked = false;
-                        proSwipeBtn.setText("SWIPE TO END SHIFT");
+                        proSwipeBtn.setText(getText(R.string.shiftend_btn));
                         breakSwipeBtn.setVisibility(View.VISIBLE);
-                        breakSwipeBtn.setText("Start Break");
-
+                        breakSwipeBtn.setText(R.string.startbreak_btn);
+                       // proSwipeBtn.showResultIcon(true);
                         new AlertDialog.Builder(getActivity())
                                 .setCancelable(false)
-                                .setMessage("Break ended successfully.")
+                                .setMessage(""+message)
                                 .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
                                     public void onClick(DialogInterface dialog, int which) {
                                         //   finish();
@@ -1259,15 +1543,15 @@ public class ItemOneFragment extends Fragment implements LocationListener {
                                 })
                                 .show();
 
-                    }else if (punchType.equals("shift_end")) {
+                    } else if (punchType.equals("shift_end")) {
                         isBreakChecked = false;
-                        proSwipeBtn.setText("SWIPE TO END SHIFT");
+                        proSwipeBtn.setText(getText(R.string.shiftend_btn));
                         breakSwipeBtn.setVisibility(View.VISIBLE);
-                        breakSwipeBtn.setText("Start Break");
-
+                        breakSwipeBtn.setText(R.string.startbreak_btn);
+                        //proSwipeBtn.showResultIcon(true);
                         new AlertDialog.Builder(getActivity())
                                 .setCancelable(false)
-                                .setMessage("Shift ended successfully.")
+                                .setMessage(""+message)
                                 .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
                                     public void onClick(DialogInterface dialog, int which) {
                                         //   finish();
@@ -1280,11 +1564,12 @@ public class ItemOneFragment extends Fragment implements LocationListener {
                     } else {
                         isBreakChecked = false;
                         breakSwipeBtn.setVisibility(View.GONE);
-                        proSwipeBtn.setText("SWIPE TO START SHIFT");
+                       // proSwipeBtn.setText(R.string.shiftstart_btn);
+                        proSwipeBtn.setText(getString(R.string.checkin_btn));
 
                         new AlertDialog.Builder(getActivity())
                                 .setCancelable(false)
-                                .setMessage("Shift started successfully.")
+                                .setMessage(""+message)
                                 .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
                                     public void onClick(DialogInterface dialog, int which) {
                                         //   finish();
@@ -1314,8 +1599,21 @@ public class ItemOneFragment extends Fragment implements LocationListener {
             @Override
             protected Map<String, String> getParams() {
                 Map<String, String> params = new HashMap<String, String>();
-                System.out.println("checkinparams1: " + "user_id: " + user_id + " location_lat:" + currentLatitude + " location_long:" + currentLongitude + " location:" + finalLocation);
-                System.out.println("checkinparams" + params.toString());
+                System.out.println("checkinparams1: " + "user_id: " + user_id + " location_lat:" + currentLatitude + " location_long:" + currentLongitude + " PunchDate:" + currentTime+ " PunchTime:" + todaysDateString+ " QRCodeId:" + finalQRCodeID);
+                System.out.println("checkinparams" + params.toString() + punchType);
+                System.out.println("PunchTime " + currentTime);
+                System.out.println("Latitude " + currentLatitude);
+                System.out.println("Longitude " + currentLongitude);
+                System.out.println("PunchDate " + todaysDateString);
+                System.out.println("Remark " + REMARK);
+                System.out.println("punchType " + shift_status1);
+                System.out.println("QRCodeId  " + finalQRCodeID);
+                System.out.println("ImageData " + "");
+                System.out.println("Location " + finalLocation);
+                System.out.println("isScanEnable " + isScanEnable);
+                System.out.println("CompanyId " + companyId);
+                System.out.println("tenantId " + tenantId);
+
                 params.put("AddedBy", user_id);
                 params.put("EmpId", user_id);
                 params.put("PunchTime", currentTime);
@@ -1323,11 +1621,19 @@ public class ItemOneFragment extends Fragment implements LocationListener {
                 params.put("Longitude", "" + currentLongitude);
                 params.put("PunchDate", todaysDateString);   // MM/DD/YYYY
                 params.put("Remark", REMARK);
-                params.put("ImageData", image);
+                params.put("TenantId", tenantId);
+                params.put("CompanyId", companyId);
+
                 params.put("punchType", shift_status1);          //
                 params.put("Location", "" + finalLocation);          //
 
-
+                if(isScanEnable) {
+                    params.put("QRCodeId", finalQRCodeID);
+                    params.put("ImageData", "");
+                }else{
+                    params.put("QRCodeId", finalQRCodeID);
+                    params.put("ImageData", image);
+                }
                 return params;
             }
 
@@ -1363,49 +1669,9 @@ public class ItemOneFragment extends Fragment implements LocationListener {
                 DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
                 DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
 
-    }
+    }*/
 
-    private void checkin1() {
-        //Initialize soap request + add parameters
-        SoapObject request = new SoapObject(NAMESPACE, METHOD_NAME);
 
-        //Use this to add parameters
-        //request.addProperty("Parameter","Value");
-        /*request.addProperty("AddedBy", user_id);
-        request.addProperty("EmpId", user_id);
-        request.addProperty("filename", "checkin");
-        request.addProperty("filedata", image);
-        request.addProperty("latitude", latitude);
-        request.addProperty("longitude", longitude);
-        request.addProperty("InTime", "10:45:15");
-        request.addProperty("Remark", "shift start");*/
-
-        //Declare the version of the SOAP request
-        SoapSerializationEnvelope envelope = new SoapSerializationEnvelope(SoapEnvelope.VER11);
-        envelope.setOutputSoapObject(request);
-        System.out.println("CheckIn Params: " + request.toString());
-
-        //Needed to make the internet call
-        HttpTransportSE androidHttpTransport = new HttpTransportSE(URL);
-        //HttpTransportSE androidHttpTransport = new HttpTransportSE(AppURLs.BASE_URL + "attendanceservice.asmx");
-        try {
-            //this is the actual part that will call the webservice
-            androidHttpTransport.call(SOAP_ACTION, envelope);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        // Get the SoapResult from the envelope body.
-        SoapObject result = (SoapObject) envelope.bodyIn;
-
-        if (result != null) {
-            String response = String.valueOf(result);
-            System.out.println("CheckIn Response: " + response);
-            /*TextView t = (TextView)this.findViewById(R.id.resultbox);
-            t.setText("SOAP response:\n\n" + result.getProperty(0).toString());*/
-        }
-
-    }
 
     @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
@@ -1458,26 +1724,26 @@ public class ItemOneFragment extends Fragment implements LocationListener {
                     String currentAddress = strReturnedAddress.toString();
 
 
-                //    System.out.println("currentLat: " + latitude + " currentLng: " + longitude + " currentAddress: " + currentAddress);
-                  //  System.out.println("Currentloction: " + city + " & subLocality: " + subLocality + " & Address: " + currentAddress);
-                  //  Log.w("Currentloction", strReturnedAddress.toString());
+                    //    System.out.println("currentLat: " + latitude + " currentLng: " + longitude + " currentAddress: " + currentAddress);
+                    //  System.out.println("Currentloction: " + city + " & subLocality: " + subLocality + " & Address: " + currentAddress);
+                    //  Log.w("Currentloction", strReturnedAddress.toString());
                     finalLocation = strReturnedAddress.toString();
 
                 } else {
-                 //   Log.w("loction address", "No Address returned!");
+                    //   Log.w("loction address", "No Address returned!");
 
                     finalLocation = "" + latitude + "+ " + longitude;
                 }
             } catch (Exception e) {
                 e.printStackTrace();
-              //  Log.w("address", "Canont get Address!");
+                //  Log.w("address", "Canont get Address!");
             }
 
 
             String newAddr = latitude + " + " + longitude;
             newAddr = newAddr.replaceAll("null", "");
 
-          //  Log.e("Address", "add   " + newAddr);
+            //  Log.e("Address", "add   " + newAddr);
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -1485,64 +1751,9 @@ public class ItemOneFragment extends Fragment implements LocationListener {
 
     }
 
-    private String GetLocationAddressFromLatLong(Context context, double currentLatitude, double currentLongitude) {
-
-        String finalAddress = "";
-        Geocoder geocoder;
-        List<Address> addresses = null;
 
 
-      /*  getGeolocation getgeolocation = new getGeolocation(currentLatitude, currentLongitude);
-        getgeolocation.execute();*/
 
-        return finalAddress;
-
-    }
-
-    public class getGeolocation extends AsyncTask<String, Void, String> {
-
-        String address;
-        double currentLatitude;
-        double currentLongitude;
-
-        public getGeolocation(double currentLatitude, double currentLongitude) {
-            this.currentLatitude = currentLatitude;
-            this.currentLongitude = currentLongitude;
-        }
-
-        @Override
-        protected void onPreExecute() {
-            super.onPreExecute();
-        }
-
-        @Override
-        protected String doInBackground(String... strings) {
-            try {
-                JSONObject jsonObj = parser_Json.getJSONfromURL("https://maps.googleapis.com/maps/api/geocode/json?key=AIzaSyD_JEEcaxIe5U2biOOlNnlQ42N7Z-tOv9s&latlng=" + currentLatitude + "," + currentLongitude + "&sensor=true");// to getting address form latitude and longitude
-                String Status = jsonObj.getString("status");
-                if (Status.equalsIgnoreCase("OK")) {
-                    JSONArray Results = jsonObj.getJSONArray("results");
-                    JSONObject location = Results.getJSONObject(0);
-                    address = location.getString("formatted_address");
-                } else {
-                    address = jsonObj.getString("status");
-                }
-
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-
-            return address;
-        }
-
-        @Override
-        protected void onPostExecute(String s) {
-
-            super.onPostExecute(s);
-            finalLocation = address;
-            Log.e("Address", "" + address);
-        }
-    }
 
     @Override
     public void onStatusChanged(String provider, int status, Bundle extras) {
@@ -1559,51 +1770,14 @@ public class ItemOneFragment extends Fragment implements LocationListener {
 
     }
 
-    public static class parser_Json {
-        public static JSONObject getJSONfromURL(String url) {
 
-            // initialize
-            InputStream is = null;
-            String result = "";
-            JSONObject jObject = null;
 
-            // http post
-            try {
-
-                HttpClient httpclient = new DefaultHttpClient();
-                HttpPost httppost = new HttpPost(url);
-                HttpResponse response = httpclient.execute(httppost);
-                HttpEntity entity = response.getEntity();
-                is = entity.getContent();
-
-            } catch (Exception e) {
-                Log.e("log_tag", "Error in http connection " + e.toString());
-            }
-
-            // convert response to string
-            try {
-                BufferedReader reader = new BufferedReader(new InputStreamReader(is, "iso-8859-1"), 8);
-                StringBuilder sb = new StringBuilder();
-                String line = null;
-                while ((line = reader.readLine()) != null) {
-                    sb.append(line + "\n");
-                }
-                is.close();
-                result = sb.toString();
-            } catch (Exception e) {
-                Log.e("log_tag", "Error converting result " + e.toString());
-            }
-
-            // try parse the string to a JSON object
-            try {
-                jObject = new JSONObject(result);
-            } catch (JSONException e) {
-                Log.e("log_tag", "Error parsing data " + e.toString());
-            }
-
-            return jObject;
-        }
-
+    public void displayLocationProviderDialog(){
+        new androidx.appcompat.app.AlertDialog.Builder(getActivity())
+                .setMessage("Hmmm...To get the exact location, Please ensure device;s location is enabled in settings.")
+                .setPositiveButton("Yes, Go Ahead", null)
+                .setNegativeButton("No, Not now", null)
+                .show();
     }
 
 }

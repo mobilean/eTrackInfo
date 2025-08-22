@@ -16,7 +16,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/margin_10"
             android:gravity="center"
-            android:text="Holidays"
+            android:text="@string/holidays_mr"
             android:textColor="@color/color4"
             android:textSize="@dimen/margin_20" />
 

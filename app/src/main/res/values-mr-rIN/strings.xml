@@ -1,3 +1,71 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+
+
+    <!-- for language support-->
+
+    <string name="welcome_eTrackInfo">eTrackInfo मध्ये आपले स्वागत आहे.</string>
+    <string name="present">हजर: %1$s</string>
+    <string name="absent">गैरहजर: %1$s</string>
+    <string name="mobile_punches">मोबाईल पंचेस: %1$s</string>
+    <string name="birthdays">वाढदिवस: %1$d</string>
+    <string name="eligible_leaves">पात्र रजा</string>
+    <string name="taken_leaves">घेतलेल्या रजा</string>
+    <string name="balance_leaves">शिल्लक रजा</string>
+    <string name="checkin_btn">चेक-इन साठी स्वाइप करा</string>
+    <string name="shiftend_btn">शिफ्ट संपवण्यासाठी स्वाइप करा</string>
+    <string name="shiftstart_btn">शिफ्ट सुरू करण्यासाठी स्वाइप करा</string>
+    <string name="shiftstart_scan_btn">शिफ्ट सुरू करण्यासाठी स्कॅन करा</string>
+    <string name="startbreak_btn">ब्रेक सुरू करा</string>
+    <string name="endbreak_btn">ब्रेक संपवा</string>
+    <string name="checkin_out_btm_menu">चेक इन / आऊट</string>
+    <string name="attendance_btm_menu">हजेरी</string>
+    <string name="leaves_btm_menu">रजा</string>
+    <string name="outdoor_btm_menu">बाह्य काम</string>
+    <string name="holidaylist_btm_menu">सुटींची यादी</string>
+    <string name="home_menu">होम</string>
+    <string name="devicelog_menu">डिव्हाइस लॉग</string>
+    <string name="bsc_attendacne_menu">मूलभूत हजेरी</string>
+    <string name="change_password_menu">पासवर्ड बदल</string>
+    <string name="log_out_menu">लॉग आऊट</string>
+    <string name="nodata_found_mr">माहिती आढळली नाही.</string>
+    <string name="from_date_mr">सुरुवातीची तारीख</string>
+    <string name="to_date_mr">शेवटची तारीख</string>
+    <string name="submit_mr">सबमिट करा</string>
+    <string name="alert_to_date_mr">कृपया शेवटची तारीख निवडा.</string>
+    <string name="alert_from_date_mr">कृपया सुरुवातीची तारीख निवडा.</string>
+    <string name="old_password_mr">जुना पासवर्ड</string>
+    <string name="new_password_mr">नवीन पासवर्ड</string>
+    <string name="confirm_password_mr">पासवर्ड पुष्टी करा</string>
+    <string name="alert_new_confirm_pass_mr">नवीन पासवर्ड आणि पासवर्ड पुष्टी करत नाहीत!</string>
+    <string name="camera_permission_mr">कॅमेरा अ‍ॅप वापरण्यासाठी परवानगी आवश्यक आहे.</string>
+    <string name="camera_permission_cancel_mr">परवानगी रद्द केली, आता तुमचे अ‍ॅप कॅमेरा वापरू शकणार नाही.</string>
+    <string name="click_image_first_mr">कृपया आधी फोटो घ्या.</string>
+    <string name="capture_using_camera_mr">कॅमेरा वापरून फोटो घेण्यासाठी येथे क्लिक करा.</string>
+    <string name="apply_leave_mr">रजा अर्ज</string>
+    <string name="leave_type_mr">रजेचा प्रकार निवडा</string>
+    <string name="first_half_mr">पहिला अर्धा दिवस</string>
+    <string name="second_half_mr">दुसरा अर्धा दिवस</string>
+    <string name="leave_reason_mr">रजेचे कारण</string>
+    <string name="leave_reason_msg_mr">कृपया रजेचे कारण टाका.</string>
+    <string name="try_after_sometime_mr">कृपया काही वेळानंतर पुन्हा प्रयत्न करा..</string>
+    <string name="pending_leaves_mr">तुमच्या प्रलंबित रजा - %1$s</string>
+    <string name="toast_leave_apply_mr">रजा यशस्वीरित्या अर्ज केली..!!!</string>
+    <string name="zero_leave_bal_mr">तुमची रजा शिल्लक नाही.</string>
+    <string name="holidays_mr">सुट्ट्या</string>
+    <string name="outdoor_mr">बाहेरील नोंद जोडा</string>
+    <string name="travel_place_mr">प्रवासाचे ठिकाण टाका</string>
+    <string name="from_time_mr">सुरुवातीचा वेळ निवडा</string>
+    <string name="to_time_mr">पर्यंतचा वेळ निवडा</string>
+    <string name="outdoor_reason_mr">कारण टाका</string>
+    <string name="outdoor_desc_mr">तपशील टाका</string>
+    <string name="added_successfully_mr">यशस्वीरित्या जोडले गेले..!!!</string>
+    <string name="alert_travel_place_mr">कृपया प्रवासाचे ठिकाण टाका.</string>
+    <string name="alert_travel_time_mr">कृपया वेळ निवडा</string>
+    <string name="alert_travel_reason_mr">कृपया प्रवासाचे कारण टाका.</string>
+    <string name="alert_description_mr">कृपया तपशील टाका.</string>
+    <string name="outdoor_entries_mr">बाहेरील नोंदी</string>
+    <string name="internet_connection">इंटरनेट कनेक्शन नाही..!!</string>
+    <string name="internet_connection_msg">कृपया तुमचे Wi-Fi किंवा मोबाईल डेटा तपासा आणि ॲप पुन्हा सुरू करा...!!</string>
+
 </resources>

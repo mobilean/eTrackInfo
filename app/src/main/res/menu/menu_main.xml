@@ -6,8 +6,12 @@
         android:title="Profile"/>-->
 
     <item
-        android:id="@+id/item2"
+        android:id="@+id/menu_marathi"
         android:icon="@drawable/ic_menu_black_24dp"
-        android:title="Logout"/>
+        android:title="Marathi"/>
+    <item
+        android:id="@+id/menu_english"
+        android:icon="@drawable/ic_menu_black_24dp"
+        android:title="English"/>
 
 </menu>

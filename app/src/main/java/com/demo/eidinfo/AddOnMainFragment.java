@@ -37,7 +37,7 @@ import java.util.List;
 import retrofit2.Call;
 import retrofit2.Callback;
 
-public class AddOnMainFragment extends Fragment implements DatePickerDialog.OnDateSetListener{
+public class AddOnMainFragment extends Fragment implements DatePickerDialog.OnDateSetListener {
 
     /*List<Data> listOfBuyDetails = new ArrayList<Data>();
     List<Data> listOfBuyDetails1 = new ArrayList<Data>();*/
@@ -65,24 +65,40 @@ public class AddOnMainFragment extends Fragment implements DatePickerDialog.OnDa
     private int EmployeeId, EligibleLeaves, LeaveBalance, LeavesTaken, LeaveAllocationId;
     private String EmployeeNo, EmpName, FName, LName;
     ApiInterface apiInterface;
-    TextView text_fromdate,text_todate;
-    String dateSelection="fromDate";
+    TextView text_fromdate, text_todate;
+    String dateSelection = "fromDate";
     Button btn_submit;
     String month = "";
     String year = "";
 
     LinearLayout layout;
+//    MyApplicationClass myApplicationClass = (MyApplicationClass) getActivity().getApplicationContext();
+
+    static String base_url;
+
+    public AddOnMainFragment() {
+    }
+
+    public AddOnMainFragment(String base_url) {
+        this.base_url = base_url;
+    }
+
     @Override
     public View onCreateView(final LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
 
         final View view = inflater.inflate(R.layout.layout_addon_main, container, false);
         callapi = false;
+
+        MyApplicationClass myApplicationClass = (MyApplicationClass) requireContext().getApplicationContext();
+        base_url = myApplicationClass.getBaseUrl();
+        Log.e("baseUrl baseUrl baseUrl baseUrl ", "User " + base_url);
+
         SharedPreferences sharedPreferences = getActivity().getSharedPreferences(PREFS_NAME, 0); // 0 - for private mode
         user_id = sharedPreferences.getString("user_id", "");
         TOKEN = sharedPreferences.getString("TOKEN", "");
         tenant_url = sharedPreferences.getString("tenant_url", "");
-        apiInterface = ApiClient.getClient().create(ApiInterface.class);
+        apiInterface = ApiClient.getClient(base_url).create(ApiInterface.class);
         progressBar = view.findViewById(R.id.progress_circular);
         progressBar.setVisibility(View.GONE);
         recyclerView = (RecyclerView) view.findViewById(R.id.recyclerview);
@@ -101,8 +117,6 @@ public class AddOnMainFragment extends Fragment implements DatePickerDialog.OnDa
         recyclerView.setItemAnimator(new DefaultItemAnimator());
         recyclerView.addItemDecoration(new ItemDecoration(10));
         layout = view.findViewById(R.id.layout);
-
-
 
 
         text_fromdate.setOnClickListener(new View.OnClickListener() {
@@ -128,14 +142,14 @@ public class AddOnMainFragment extends Fragment implements DatePickerDialog.OnDa
         btn_submit.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                if(text_fromdate.getText().length()>0){
-                    if(text_todate.getText().toString().length()>0){
+                if (text_fromdate.getText().length() > 0) {
+                    if (text_todate.getText().toString().length() > 0) {
                         getleave(user_id);
-                    }else{
-                        Toast.makeText(getActivity(), "Please select To date.", Toast.LENGTH_SHORT).show();
+                    } else {
+                        Toast.makeText(getActivity(), getText(R.string.alert_to_date_mr), Toast.LENGTH_SHORT).show();
                     }
-                }else {
-                    Toast.makeText(getActivity(), "Please select From date.", Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(getActivity(), getText(R.string.alert_from_date_mr), Toast.LENGTH_SHORT).show();
                 }
 
             }
@@ -143,7 +157,7 @@ public class AddOnMainFragment extends Fragment implements DatePickerDialog.OnDa
         myFab = (FloatingActionButton) view.findViewById(R.id.fab);
         myFab.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                Fragment fragment2 = new AddAddOnEntry();
+                Fragment fragment2 = new AddAddOnEntry(base_url);
                 FragmentTransaction transaction2 = getActivity().getSupportFragmentManager().beginTransaction();
                 transaction2.replace(R.id.frame_layout, fragment2);
                 transaction2.commit();
@@ -162,38 +176,42 @@ public class AddOnMainFragment extends Fragment implements DatePickerDialog.OnDa
     }
 
     private void getleave(String lastId) {
-        progressBar.setVisibility(View.VISIBLE);
-        Log.e("Todays Date ",""+text_fromdate.getText().toString());
-        Log.e("user_id ",""+user_id);
-        Log.e("leaveTypeId ",""+text_todate.getText().toString());
-        Call<OdStatus> call = apiInterface.getOdStatus(text_fromdate.getText().toString(),text_todate.getText().toString(),user_id);
-        call.enqueue(new Callback<OdStatus>() {
-            @Override
-            public void onResponse(Call<OdStatus> call, retrofit2.Response<OdStatus> response) {
-                progressBar.setVisibility(View.GONE);
-                if(response.body().getStatus()) {
-
-                    layout.setVisibility(View.VISIBLE);
-                    List<ODReportVmlist> ODReportVmlistList = response.body().getData();
-                    Log.e("Size of List", "siexe " + ODReportVmlistList.size());
-                    recyclerView.setVisibility(View.VISIBLE);
-                    pAdapter = new OddStatusAdapter(ODReportVmlistList);
-                    recyclerView.setAdapter(pAdapter);
-                    txt_data.setVisibility(View.GONE);
-                    pAdapter.notifyDataSetChanged();
-                }else{
+        if (InternetConnection.checkConnection(getContext())) {
+            progressBar.setVisibility(View.VISIBLE);
+            Log.e("Todays Date ", "" + text_fromdate.getText().toString());
+            Log.e("user_id ", "" + user_id);
+            Log.e("leaveTypeId ", "" + text_todate.getText().toString());
+            Call<OdStatus> call = apiInterface.getOdStatus(text_fromdate.getText().toString(), text_todate.getText().toString(), user_id);
+            call.enqueue(new Callback<OdStatus>() {
+                @Override
+                public void onResponse(Call<OdStatus> call, retrofit2.Response<OdStatus> response) {
                     progressBar.setVisibility(View.GONE);
-                    Toast.makeText(getActivity(), "Please try again later.", Toast.LENGTH_SHORT).show();
+                    if (response.body().getStatus()) {
+
+                        layout.setVisibility(View.VISIBLE);
+                        List<ODReportVmlist> ODReportVmlistList = response.body().getData();
+                        Log.e("Size of List", "siexe " + ODReportVmlistList.size());
+                        recyclerView.setVisibility(View.VISIBLE);
+                        pAdapter = new OddStatusAdapter(ODReportVmlistList);
+                        recyclerView.setAdapter(pAdapter);
+                        txt_data.setVisibility(View.GONE);
+                        pAdapter.notifyDataSetChanged();
+                    } else {
+                        progressBar.setVisibility(View.GONE);
+                        Toast.makeText(getActivity(), getText(R.string.try_after_sometime_mr), Toast.LENGTH_SHORT).show();
+                    }
                 }
-            }
 
-            @Override
-            public void onFailure(Call<OdStatus> call, Throwable t) {
-                progressBar.setVisibility(View.GONE);
-                Log.i("FeedError", "Error: " + t.toString());
-            }
+                @Override
+                public void onFailure(Call<OdStatus> call, Throwable t) {
+                    progressBar.setVisibility(View.GONE);
+                    Log.i("FeedError", "Error: " + t.toString());
+                }
 
-        });
+            });
+        } else {
+            InternetConnectionDialog.showNoInternetDialog(getContext());
+        }
     }
 
     private void setData(ArrayList<LeaveSummaryResponse> leaveSummaryResponseList) {
@@ -202,21 +220,21 @@ public class AddOnMainFragment extends Fragment implements DatePickerDialog.OnDa
 
     @Override
     public void onDateSet(DatePickerDialog view, int year, int monthOfYear, int dayOfMonth) {
-        int month= monthOfYear+1;
-        String fm=""+month;
-        String fd=""+dayOfMonth;
-        if(month<10){
-            fm ="0"+month;
+        int month = monthOfYear + 1;
+        String fm = "" + month;
+        String fd = "" + dayOfMonth;
+        if (month < 10) {
+            fm = "0" + month;
         }
-        if (dayOfMonth<10){
-            fd="0"+dayOfMonth;
+        if (dayOfMonth < 10) {
+            fd = "0" + dayOfMonth;
         }
 
         //String date = fm+"/"+fd+"/"+year;
-        String date = year+"-"+fm+"-"+fd;
-        if(dateSelection.equals("toDate")){
+        String date = year + "-" + fm + "-" + fd;
+        if (dateSelection.equals("toDate")) {
             text_todate.setText(date);
-        }else{
+        } else {
             text_fromdate.setText(date);
         }
     }
@@ -268,7 +286,7 @@ public class AddOnMainFragment extends Fragment implements DatePickerDialog.OnDa
         }
 
         class BuyViewHolder extends RecyclerView.ViewHolder {
-            TextView text_Date,text_place, text_fromTime, text_toTime,text_Date_to, text_MngrStatus,text_MngrRemark,text_HrStatus,text_HrRemark;
+            TextView text_Date, text_place, text_fromTime, text_toTime, text_Date_to, text_MngrStatus, text_MngrRemark, text_HrStatus, text_HrRemark;
 
             BuyViewHolder(View itemView) {
                 super(itemView);
@@ -285,6 +303,7 @@ public class AddOnMainFragment extends Fragment implements DatePickerDialog.OnDa
             }
         }
     }
+
     public class ItemDecoration extends RecyclerView.ItemDecoration {
 
         private int space;

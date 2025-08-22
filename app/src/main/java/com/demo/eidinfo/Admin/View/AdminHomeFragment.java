@@ -24,7 +24,6 @@ import androidx.fragment.app.FragmentManager;
 import com.demo.eidinfo.Admin.Model.AdminDashboard;
 import com.demo.eidinfo.Admin.Model.Company;
 import com.demo.eidinfo.Admin.Model.companyList;
-import com.demo.eidinfo.Admin.ViewModel.AdminHomeViewmodel;
 import com.demo.eidinfo.GlobalClass;
 import com.demo.eidinfo.R;
 import com.demo.eidinfo.api.ApiClient;
@@ -46,7 +45,7 @@ public class AdminHomeFragment extends Fragment implements DatePickerDialog.OnDa
     Spinner spn_company;
     TextView text_date, CompanyName, txt_total_employees, txt_total_present, txt_total_abscent,
             txt_birthday_count, txt_onLeave, txt_mobileApp;
-    AdminHomeViewmodel adminHomeViewmodel;
+    //AdminHomeViewmodel adminHomeViewmodel;
     String companyId = "";
     List<companyList> companyDataList;
     Button btn_Submit;
@@ -57,6 +56,10 @@ public class AdminHomeFragment extends Fragment implements DatePickerDialog.OnDa
     String todaysDateString;
     Bundle bundle;
     String getDate = "", getCompanyId = "";
+    String base_url;
+    public AdminHomeFragment(String base_url) {
+        this.base_url =base_url;
+    }
 
     @Nullable
     @Override
@@ -87,7 +90,9 @@ public class AdminHomeFragment extends Fragment implements DatePickerDialog.OnDa
         tenantId = sharedPreferences.getString("tenantId", "");
         CompanyId = sharedPreferences.getString("companyId","");
         Log.e("tenatant od ", "if  " + CompanyId);
-        apiInterface = ApiClient.getClient().create(ApiInterface.class);
+        Log.e("tenatant od ", "if  " + base_url);
+      //  MyApplicationClass myApplicationClass = (MyApplicationClass) getActivity().getApplicationContext();
+        apiInterface = ApiClient.getClient(base_url).create(ApiInterface.class);
 
 
 
@@ -146,7 +151,7 @@ public class AdminHomeFragment extends Fragment implements DatePickerDialog.OnDa
                         bundle.putString("date", todaysDateString);
                         bundle.putString("companyId", companyId);
                     }
-                    loadFragment(new TotalEmplyeesFragment(), bundle);
+                    loadFragment(new TotalEmplyeesFragment(base_url), bundle);
                 }
             }
         });
@@ -163,7 +168,7 @@ public class AdminHomeFragment extends Fragment implements DatePickerDialog.OnDa
                         bundle.putString("date", todaysDateString);
                         bundle.putString("companyId", companyId);
                     }
-                    loadFragment(new PresentEmployeeFragment(), bundle);
+                    loadFragment(new PresentEmployeeFragment(base_url), bundle);
                 }
             }
         });
@@ -179,7 +184,7 @@ public class AdminHomeFragment extends Fragment implements DatePickerDialog.OnDa
                         bundle.putString("date", todaysDateString);
                         bundle.putString("companyId", companyId);
                     }
-                    loadFragment(new AbsentEmployeeFragment(), bundle);
+                    loadFragment(new AbsentEmployeeFragment(base_url), bundle);
                 }
             }
         });
@@ -195,7 +200,7 @@ public class AdminHomeFragment extends Fragment implements DatePickerDialog.OnDa
                         bundle.putString("date", todaysDateString);
                         bundle.putString("companyId", companyId);
                     }
-                    loadFragment(new AdminBirthdayFragment(), bundle);
+                    loadFragment(new AdminBirthdayFragment(base_url), bundle);
                 }
             }
         });
@@ -211,7 +216,7 @@ public class AdminHomeFragment extends Fragment implements DatePickerDialog.OnDa
                         bundle.putString("date", todaysDateString);
                         bundle.putString("companyId", companyId);
                     }
-                    loadFragment(new AdminLeaveFragment(), bundle);
+                    loadFragment(new AdminLeaveFragment(base_url), bundle);
                 }
             }
         });
@@ -227,7 +232,7 @@ public class AdminHomeFragment extends Fragment implements DatePickerDialog.OnDa
                         bundle.putString("date", todaysDateString);
                         bundle.putString("companyId", companyId);
                     }
-                    loadFragment(new AdminMobileDeviceFragment(), bundle);
+                    loadFragment(new AdminMobileDeviceFragment(base_url), bundle);
                 }
             }
         });

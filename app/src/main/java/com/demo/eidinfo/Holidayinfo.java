@@ -39,11 +39,24 @@ public class Holidayinfo extends Fragment {
     RecyclerView recyclerView;
     LinearLayout layout;
     HolidayAdapter holidayAdapter;
+   // MyApplicationClass myApplicationClass = (MyApplicationClass) getActivity().getApplicationContext();
+
+    static String base_url;
+
+    public Holidayinfo() {
+    }
+
+    public Holidayinfo(String base_url) {
+        this.base_url = base_url;
+    }
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         final View view = inflater.inflate(R.layout.layout_holiday, container, false);
-
+        MyApplicationClass myApplicationClass =  (MyApplicationClass) requireContext().getApplicationContext();
+        base_url = myApplicationClass.getBaseUrl();
+        Log.e("baseUrl baseUrl baseUrl baseUrl ", "User " + base_url);
         sharedPreferences = getActivity().getSharedPreferences(AppURLs.PREFS_NAME, 0); // 0 - for private mode
         user_id = sharedPreferences.getString("user_id", "");
         companyId = sharedPreferences.getString("companyId", "");
@@ -55,7 +68,7 @@ public class Holidayinfo extends Fragment {
 
         Log.e("Todays Date ",""+todaysDate);
         applicationDate = todaysDate;
-        apiInterface = ApiClient.getClient().create(ApiInterface.class);
+        apiInterface = ApiClient.getClient(base_url).create(ApiInterface.class);
 
         recyclerView = (RecyclerView) view.findViewById(R.id.recyclerView);
         //recyclerView.setHasFixedSize(true);

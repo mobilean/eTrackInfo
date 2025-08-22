@@ -66,8 +66,14 @@ public class AdminDeviceLogfragment extends Fragment implements DatePickerDialog
     SharedPreferences sharedPreferences;
     LinearLayout layout;
     Spinner spn_company;
+
+    static String base_url;
+    public AdminDeviceLogfragment(String base_url) {
+        this.base_url = base_url;
+    }
+
     public static ItemTwoFragment newInstance() {
-        ItemTwoFragment fragment = new ItemTwoFragment();
+        ItemTwoFragment fragment = new ItemTwoFragment(base_url);
         return fragment;
     }
 
@@ -80,10 +86,11 @@ public class AdminDeviceLogfragment extends Fragment implements DatePickerDialog
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         final View view = inflater.inflate(R.layout.layout_admin_devicelog, container, false);
-        apiInterface = ApiClient.getClient().create(ApiInterface.class);
+        apiInterface = ApiClient.getClient(base_url).create(ApiInterface.class);
         sharedPreferences = getActivity().getSharedPreferences(AppURLs.PREFS_NAME, 0); // 0 - for private mode
         tenantId = sharedPreferences.getString("tenantId", "");
         CompanyId = sharedPreferences.getString("companyId","");
+        user_id = sharedPreferences.getString("companyId","");
         spn_company = view.findViewById(R.id.spn_company);
 
         txt_data = view.findViewById(R.id.txt_data);

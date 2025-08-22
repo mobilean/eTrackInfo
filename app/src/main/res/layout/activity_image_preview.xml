@@ -41,7 +41,8 @@
 			android:layout_alignParentEnd="true"
 			android:src="@drawable/ic_clear"
 			android:layout_height="wrap_content"
-			android:layout_alignParentRight="true" />
+			android:layout_alignParentRight="true"
+			android:visibility="gone"/>
 
 		<ImageView
 			android:id="@+id/imageView"
@@ -58,13 +59,14 @@
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:layout_above="@+id/buttonSubmit"
-		android:text="Click here to capture image using camera" />
+		android:text="@string/capture_using_camera_mr" />
 
 	<Button
 		android:id="@+id/buttonSubmit"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:layout_alignParentBottom="true"
-		android:text="Submit"
-		android:visibility="gone" />
+		android:text="@string/submit_mr"
+		android:visibility="gone"
+		android:background="@color/colorPrimary"/>
 </RelativeLayout>

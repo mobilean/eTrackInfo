@@ -39,6 +39,12 @@ public class BirthdayListFragment extends Fragment {
     RecyclerView recyclerView;
     LinearLayout layout;
     BirthdayListAdapter birthdayListAdapter;
+//    MyApplicationClass myApplicationClass = (MyApplicationClass) getActivity().getApplicationContext();
+    String base_url;
+    public BirthdayListFragment(String base_url) {
+        this.base_url = base_url;
+    }
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
@@ -55,7 +61,7 @@ public class BirthdayListFragment extends Fragment {
 
         Log.e("Todays Date ",""+todaysDate);
         applicationDate = todaysDate;
-        apiInterface = ApiClient.getClient().create(ApiInterface.class);
+        apiInterface = ApiClient.getClient(base_url).create(ApiInterface.class);
 
         recyclerView = (RecyclerView) view.findViewById(R.id.recyclerView);
         //recyclerView.setHasFixedSize(true);

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">eIDinfo</string>
+    <!--<string name="app_name">eIDinfo</string>--><string name="app_name">eTrackInfo</string>
     <string name="appbar_scrolling_view_behavior">2</string>
     <string name="nav_header_desc">raviramsen</string>
     <string name="nav_header_title">hello</string>
@@ -16,10 +16,14 @@
     <string name="menu_payroll_slip">View Payroll Slip</string>
     <string name="menu_make_a_complaint">Make a complaint</string>
     <string name="menu_log_out">Log out</string>
+    <string name="menu_change_password">Change Password</string>
 
     <string name="header_name_en">eIDinfo - Time Attendance</string>
     <string name="timing">Swipe check-in to mark Attendance</string>
     <string name="username">Username</string>
+    <string name="old_password">Old Password</string>
+    <string name="new_password">New Password</string>
+    <string name="confirm_password">Confirm Password</string>
     <string name="password">Password</string>
     <string name="sign_in">Sign In</string>
     <string name="attendance">Attendance</string>
@@ -102,6 +106,71 @@
 
     <string name="qr_code">qr_code</string>
     <string name="access_msg">Use this Access Code for office entry</string>
-    <string name="outdoor">Add Outdoor Entry</string>
 
+
+   <!-- for language support-->
+
+    <string name="welcome_eTrackInfo">Welcome to eTrackInfo</string>
+    <string name="present">Present: %1$s</string>
+    <string name="absent">Absent: %1$s</string>
+    <string name="mobile_punches">Mobile Punches: %1$s</string>
+    <string name="birthdays">Birthdays: %1$d</string>
+    <string name="eligible_leaves">Eligible Leaves</string>
+    <string name="taken_leaves">Taken Leaves</string>
+    <string name="balance_leaves">Balanced Leaves</string>
+    <string name="checkin_btn">Swipe To Check In</string>
+    <string name="shiftend_btn">SWIPE TO END SHIFT</string>
+    <string name="shiftstart_btn">SWIPE TO START SHIFT</string>
+    <string name="shiftstart_scan_btn">SCAN TO START SHIFT</string>
+    <string name="startbreak_btn">Start Break</string>
+    <string name="endbreak_btn">End Break</string>
+    <string name="checkin_out_btm_menu">Check In/Out</string>
+    <string name="attendance_btm_menu">Attendance</string>
+    <string name="leaves_btm_menu">Leaves</string>
+    <string name="outdoor_btm_menu">Out Door</string>
+    <string name="holidaylist_btm_menu">Holiday List</string>
+    <string name="home_menu">Home</string>
+    <string name="devicelog_menu">Device Log</string>
+    <string name="bsc_attendacne_menu">Basic Attendance</string>
+    <string name="change_password_menu">Change Password</string>
+    <string name="log_out_menu">Log Out</string>
+    <string name="nodata_found_mr">No Data Found</string>
+    <string name="from_date_mr">Select From date</string>
+    <string name="to_date_mr">Select To date</string>
+    <string name="submit_mr">Submit</string>
+    <string name="alert_to_date_mr">Please select To date.</string>
+    <string name="alert_from_date_mr">Please select From date.</string>
+    <string name="old_password_mr">Old Password</string>
+    <string name="new_password_mr">New Password</string>
+    <string name="confirm_password_mr">Confirm Password</string>
+    <string name="alert_new_confirm_pass_mr">New password and confirm password does not matching.</string>
+    <string name="camera_permission_mr">CAMERA permission allows us to Access CAMERA app.</string>
+    <string name="camera_permission_cancel_mr">CAMERA permission allows us to Access CAMERA app.</string>
+    <string name="click_image_first_mr">Please click image first.</string>
+    <string name="capture_using_camera_mr">Click here to capture image using camera.</string>
+    <string name="apply_leave_mr">Apply Leave</string>
+    <string name="leave_type_mr">Select Leave Type</string>
+    <string name="first_half_mr">First Half</string>
+    <string name="second_half_mr">Second Half</string>
+    <string name="leave_reason_mr">Reason for Leave</string>
+    <string name="leave_reason_msg_mr">Please insert reason for leave.</string>
+    <string name="try_after_sometime_mr">Please try after sometime...!</string>
+    <string name="pending_leaves_mr">Your pending leaves - %1$s</string>
+    <string name="toast_leave_apply_mr">Leave Apply Successfully..!!!</string>
+    <string name="zero_leave_bal_mr">Leave balance is 0.</string>
+    <string name="holidays_mr">Holidays</string>
+    <string name="outdoor_mr">Add Outdoor Entry</string>
+    <string name="travel_place_mr">Enter travel place</string>
+    <string name="from_time_mr">Select from time</string>
+    <string name="to_time_mr">Select to time</string>
+    <string name="outdoor_reason_mr">Enter Reason</string>
+    <string name="outdoor_desc_mr">Description</string>
+    <string name="added_successfully_mr">Added Successfully..!!!</string>
+    <string name="alert_travel_place_mr">Please enter travel place.</string>
+    <string name="alert_travel_time_mr">Please select time.</string>
+    <string name="alert_travel_reason_mr">Please enter travel reason.</string>
+    <string name="alert_description_mr">Please enter description.</string>
+    <string name="outdoor_entries_mr">Outdoor Entries</string>
+    <string name="internet_connection">No Internet Connection..!!</string>
+    <string name="internet_connection_msg">Please check your Wi-Fi or Mobile Data and please restart the app</string>
 </resources>

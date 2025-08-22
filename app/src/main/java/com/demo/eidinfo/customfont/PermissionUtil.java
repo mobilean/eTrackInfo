@@ -8,13 +8,13 @@ import android.os.Build;
 import android.util.Log;
 import android.widget.Toast;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
-
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 public class PermissionUtil {
 
@@ -27,7 +27,7 @@ public class PermissionUtil {
     ArrayList<String> permission_list=new ArrayList<>();
     ArrayList<String> listPermissionsNeeded=new ArrayList<>();
 
-    String dialog_content="";
+    String dialog_content="hellooo sdsd";
     int req_code;
 
     public PermissionUtil(Context context)
@@ -35,7 +35,7 @@ public class PermissionUtil {
         this.context=context;
         this.current_activity= (Activity) context;
 
-        permissionResultCallback= (PermissionResultCallback) context;
+      //  permissionResultCallback= (PermissionResultCallback) context;
 
 
     }

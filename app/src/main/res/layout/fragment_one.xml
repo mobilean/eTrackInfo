@@ -1,5 +1,6 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/relative"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -16,6 +17,7 @@
             android:layout_height="match_parent"
             android:orientation="vertical"
             android:padding="@dimen/margin_5">
+
             <LinearLayout
                 android:id="@+id/deviceLayout"
                 android:layout_width="match_parent"
@@ -25,7 +27,22 @@
                 android:layout_marginTop="10dp"
                 android:orientation="vertical"
                 android:weightSum="3"
-                android:background="@drawable/edittext_bg">
+                >
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/welcome_eTrackInfo"
+                    android:layout_margin="15dp"
+                    android:textColor="@color/red_light"
+                    android:fontFamily="sans-serif"
+                    android:textSize="30dp"
+                    android:textAlignment="center" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
 
                 <Spinner
                     android:id="@+id/spn_devices"
@@ -68,6 +85,7 @@
                         android:background="@drawable/rounded_corner1"
                         android:drawableLeft="@drawable/door_close"/>
                 </LinearLayout>
+                </LinearLayout>
             </LinearLayout>
 
             <LinearLayout
@@ -96,7 +114,7 @@
                         android:textStyle="bold"
                         android:gravity="center"
                         android:padding="10dp"
-                        android:text="Present"
+                        android:text="@string/present"
                         android:textColor="@color/white"
                         android:textSize="13dp" />
                 </androidx.cardview.widget.CardView>
@@ -118,7 +136,7 @@
                         android:gravity="center"
                         android:textStyle="bold"
                         android:padding="10dp"
-                        android:text="Absent"
+                        android:text="@string/absent"
                         android:textColor="@color/white"
                         android:textSize="13dp" />
 
@@ -150,7 +168,7 @@
                         android:textStyle="bold"
                         android:gravity="center"
                         android:padding="10dp"
-                        android:text="Mobile Punches"
+                        android:text="@string/mobile_punches"
                         android:textColor="@color/white"
                         android:textSize="13dp" />
                 </androidx.cardview.widget.CardView>
@@ -172,7 +190,7 @@
                         android:gravity="center"
                         android:textStyle="bold"
                         android:padding="10dp"
-                        android:text="Birthdays"
+                        android:text="@string/birthdays"
                         android:textColor="@color/white"
                         android:textSize="13dp" />
                 </androidx.cardview.widget.CardView>
@@ -216,7 +234,7 @@
                         android:layout_gravity="center"
                         android:layout_weight="1"
                         android:padding="2dp"
-                        android:text="Eligible Leaves"
+                        android:text="@string/eligible_leaves"
                         android:textColor="@color/black"
                         android:textSize="13dp" />
 
@@ -248,7 +266,7 @@
                             android:layout_gravity="center"
                             android:layout_weight="1"
                             android:padding="2dp"
-                            android:text="Taken Leaves"
+                            android:text="@string/taken_leaves"
                             android:textColor="@color/black"
                             android:textSize="13dp" />
 
@@ -281,7 +299,7 @@
                             android:layout_gravity="center"
                             android:layout_weight="1"
                             android:padding="2dp"
-                            android:text="Balanced Leaves"
+                            android:text="@string/balance_leaves"
                             android:textColor="@color/black"
                             android:textSize="13dp" />
 
@@ -372,7 +390,8 @@
                     android:layout_gravity="center"
                     android:gravity="center"
                     android:textSize="70dp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    android:visibility="gone"/>
 
                 <TextView
                     android:id="@+id/txt_time"
@@ -385,23 +404,67 @@
                     android:visibility="gone" />
 
 
-                <in.shadowfax.proswipebutton.ProSwipeButton
+                <!--<in.shadowfax.proswipebutton.ProSwipeButton
                     android:id="@+id/awesome_btn"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_margin="@dimen/margin_10"
                     app:bg_color="@color/colorblue"
-                    app:btn_text="Swipe to Check In" />
-
-                <in.shadowfax.proswipebutton.ProSwipeButton
+                    app:btn_text="Swipe to Check In"
+                    android:visibility="gone"/>-->
+                <Button
+                    android:id="@+id/awesome_btn"
+                    android:layout_width="match_parent"
+                    android:layout_height="60dp"
+                    android:text="@string/checkin_btn"
+                    android:textColor="@android:color/white"
+                    android:textSize="16sp"
+                    android:padding="20dp"
+                    android:background="@drawable/layout_bg"
+                    android:layout_margin="10dp"/>
+                <!--<in.shadowfax.proswipebutton.ProSwipeButton
                     android:id="@+id/break_btn"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_margin="@dimen/margin_10"
                     android:visibility="gone"
                     app:bg_color="@color/colorblue"
-                    app:btn_text="" />
-
+                    app:btn_text=""
+                    />-->
+                <Button
+                    android:id="@+id/break_btn"
+                    android:layout_width="match_parent"
+                    android:layout_height="60dp"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginEnd="20dp"
+                    android:text="@string/startbreak_btn"
+                    android:textColor="@android:color/white"
+                    android:textSize="16sp"
+                    android:padding="20dp"
+                    android:background="@drawable/layout_bg"
+                    android:layout_margin="10dp"
+                    android:visibility="gone"/>
+                <!--<in.shadowfax.proswipebutton.ProSwipeButton
+                    android:id="@+id/awesome_btn_scanning"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="@dimen/margin_10"
+                    app:bg_color="@color/colorblue"
+                    app:btn_text="SCAN TO START SHIFT"
+                    android:visibility="gone"/>-->
+                <Button
+                    android:id="@+id/awesome_btn_scanning"
+                    android:layout_width="match_parent"
+                    android:layout_height="60dp"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginEnd="20dp"
+                    android:text="@string/checkin_btn"
+                    android:textColor="@android:color/white"
+                    android:textSize="16sp"
+                    android:padding="20dp"
+                    android:background="@drawable/layout_bg"
+                    android:layout_margin="10dp"
+                    android:visibility="gone"/>
                 <!--<TextView
                     android:id="@+id/txt_company_name"
                     android:layout_width="wrap_content"
@@ -417,7 +480,7 @@
                     android:id="@+id/imagepro"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:src="@drawable/logo1" />
+                    android:src="@drawable/logo1oldoldold" />
 
             </LinearLayout>
 

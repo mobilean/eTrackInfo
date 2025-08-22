@@ -13,7 +13,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/margin_10"
         android:gravity="center"
-        android:text="Outdoor Entries"
+        android:text="@string/outdoor_entries_mr"
         android:textColor="@color/color4"
         android:textSize="@dimen/margin_20" />
     <LinearLayout
@@ -48,7 +48,7 @@
                     android:layout_height="45dp"
                     android:background="@drawable/edittext_bg"
                     android:gravity="center|left"
-                    android:hint="Select From date"
+                    android:hint="@string/from_date_mr"
                     android:padding="10dp"
                     android:textColor="@color/black"
                     android:textSize="16dp" />
@@ -68,7 +68,7 @@
                     android:layout_height="45dp"
                     android:background="@drawable/edittext_bg"
                     android:gravity="center|left"
-                    android:hint="Select To date"
+                    android:hint="@string/to_date_mr"
                     android:padding="10dp"
                     android:textColor="@color/black"
                     android:textSize="16dp" />
@@ -83,7 +83,7 @@
             android:background="@color/icon"
             android:paddingLeft="5dp"
             android:paddingRight="5dp"
-            android:text="Submit"
+            android:text="@string/submit_mr"
             android:textColor="@color/white" />
     </LinearLayout>
     <HorizontalScrollView

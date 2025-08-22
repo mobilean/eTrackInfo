@@ -1,11 +1,14 @@
 package com.demo.eidinfo.model;
 
+import com.google.gson.annotations.SerializedName;
+
 public class AnotherLogin {
 
+    @SerializedName("Status")
     private String Status;
-
+    @SerializedName("Message")
     private String Message;
-
+    @SerializedName("Data")
     private String Data;
 
     public String getStatus ()

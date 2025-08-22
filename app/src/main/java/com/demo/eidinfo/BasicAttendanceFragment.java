@@ -23,6 +23,7 @@ import com.demo.eidinfo.adapter.BasicAttendanceAdapter;
 import com.demo.eidinfo.api.ApiClient;
 import com.demo.eidinfo.api.ApiInterface;
 import com.demo.eidinfo.model.BasicAttendance;
+import com.demo.eidinfo.model.BasicAttendanceViewlistResponse;
 import com.wdullaer.materialdatetimepicker.date.DatePickerDialog;
 
 import org.json.JSONArray;
@@ -48,17 +49,27 @@ public class BasicAttendanceFragment extends Fragment implements DatePickerDialo
     String year = "";
     TextView txt_no_data;
     JSONArray result;
-    String user_id, startime, endtime,tenantId,companyId;
+    String user_id, startime, endtime, tenantId, companyId;
     int result_size = 5;
-    TextView txt_data,text_fromdate,text_todate;
+    TextView txt_data, text_fromdate, text_todate;
     String tenant_url, TOKEN, AttendanceUrl;
     private Spinner spinnerMonth, spinnerYear;
-    String dateSelection="fromDate";
+    String dateSelection = "fromDate";
     Button btn_submit;
     SharedPreferences sharedPreferences;
     LinearLayout table_heading_layout;
+
+    static String base_url;
+
+    public BasicAttendanceFragment() {
+    }
+
+    public BasicAttendanceFragment(String base_url) {
+        this.base_url = base_url;
+    }
+
     public static ItemTwoFragment newInstance() {
-        ItemTwoFragment fragment = new ItemTwoFragment();
+        ItemTwoFragment fragment = new ItemTwoFragment(base_url);
         return fragment;
     }
 
@@ -71,13 +82,16 @@ public class BasicAttendanceFragment extends Fragment implements DatePickerDialo
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         final View view = inflater.inflate(R.layout.layout_basicattendance, container, false);
-        apiInterface = ApiClient.getClient().create(ApiInterface.class);
+        MyApplicationClass myApplicationClass = (MyApplicationClass) requireContext().getApplicationContext();
+        base_url = myApplicationClass.getBaseUrl();
+        Log.e("baseUrl baseUrl baseUrl baseUrl ", "User " + base_url);
+        apiInterface = ApiClient.getClient(base_url).create(ApiInterface.class);
         sharedPreferences = getActivity().getSharedPreferences(AppURLs.PREFS_NAME, 0); // 0 - for private mode
         user_id = sharedPreferences.getString("user_id", "");
         companyId = sharedPreferences.getString("companyId", "");
         tenantId = sharedPreferences.getString("tenantId", "");
 
-        Log.e("user_id ","111111"+user_id);
+        Log.e("user_id ", "111111" + user_id);
 
         txt_data = view.findViewById(R.id.txt_data);
         progressBar = view.findViewById(R.id.progress_circular);
@@ -124,14 +138,14 @@ public class BasicAttendanceFragment extends Fragment implements DatePickerDialo
         btn_submit.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                if(text_fromdate.getText().length()>0){
-                    if(text_todate.getText().toString().length()>0){
+                if (text_fromdate.getText().length() > 0) {
+                    if (text_todate.getText().toString().length() > 0) {
                         getAttendance();
-                    }else{
-                        Toast.makeText(getActivity(), "Please select To date.", Toast.LENGTH_SHORT).show();
+                    } else {
+                        Toast.makeText(getActivity(), getText(R.string.alert_to_date_mr), Toast.LENGTH_SHORT).show();
                     }
-                }else {
-                    Toast.makeText(getActivity(), "Please select From date.", Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(getActivity(), getText(R.string.alert_from_date_mr), Toast.LENGTH_SHORT).show();
                 }
 
             }
@@ -141,61 +155,65 @@ public class BasicAttendanceFragment extends Fragment implements DatePickerDialo
     }
 
     private void getAttendance() {
-        progressBar.setVisibility(View.VISIBLE);
-        Log.e("Todays Date ",""+text_fromdate.getText().toString());
-        Log.e("user_id ",""+user_id);
-        Log.e("leaveTypeId ",""+text_todate.getText().toString());
-        Call<List<BasicAttendance>> call = apiInterface.getBasicAttendance(text_fromdate.getText().toString(),text_todate.getText().toString(),user_id);
-        call.enqueue(new Callback<List<BasicAttendance>>() {
-            @Override
-            public void onResponse(Call<List<BasicAttendance>> call, Response<List<BasicAttendance>> response) {
+        if (InternetConnection.checkConnection(getContext())) {
+            progressBar.setVisibility(View.VISIBLE);
+            Log.e("Todays Date ", "" + text_fromdate.getText().toString());
+            Log.e("user_id ", "" + user_id);
+            Log.e("leaveTypeId ", "" + text_todate.getText().toString());
+            Call<BasicAttendanceViewlistResponse> call = apiInterface.getBasicAttendance(text_fromdate.getText().toString(), text_todate.getText().toString(), user_id);
+            call.enqueue(new Callback<BasicAttendanceViewlistResponse>() {
+                @Override
+                public void onResponse(Call<BasicAttendanceViewlistResponse> call, Response<BasicAttendanceViewlistResponse> response) {
 
-                Log.e("REsponse ","e "+response.body().size());
-                if(response.body().size()>0) {
-                    List<BasicAttendance> basicAttendances = new ArrayList<>();
-                    basicAttendances.clear();
-                    basicAttendances = response.body();
-                    progressBar.setVisibility(View.GONE);
-                    table_heading_layout.setVisibility(View.VISIBLE);
-                    attendanceAdapter = new BasicAttendanceAdapter(getActivity(), basicAttendances);
-                    recyclerView.setAdapter(attendanceAdapter);
-                    attendanceAdapter.notifyDataSetChanged();
-                }else{
-                    table_heading_layout.setVisibility(View.GONE);
+                    Log.e("REsponse ", "e " + response.body().getBasicAttendanceViewlist().size());
+                    if (response.body().getBasicAttendanceViewlist().size() > 0) {
+                        List<BasicAttendance> basicAttendances = new ArrayList<>();
+                        basicAttendances.clear();
+                        basicAttendances = response.body().getBasicAttendanceViewlist();
+                        progressBar.setVisibility(View.GONE);
+                        table_heading_layout.setVisibility(View.VISIBLE);
+                        attendanceAdapter = new BasicAttendanceAdapter(getActivity(), basicAttendances);
+                        recyclerView.setAdapter(attendanceAdapter);
+                        attendanceAdapter.notifyDataSetChanged();
+                    } else {
+                        table_heading_layout.setVisibility(View.GONE);
+                    }
                 }
-            }
 
-            @Override
-            public void onFailure(Call<List<BasicAttendance>> call, Throwable t) {
-                Log.i("FeedError", "Error: " + t.toString());
-                progressBar.setVisibility(View.GONE);
-            }
+                @Override
+                public void onFailure(Call<BasicAttendanceViewlistResponse> call, Throwable t) {
+                    Log.i("FeedError", "Error: " + t.toString());
+                    progressBar.setVisibility(View.GONE);
+                }
 
-        });
-
+            });
+        } else {
+            InternetConnectionDialog.showNoInternetDialog(getContext());
+        }
 
     }
 
 
     @Override
     public void onDateSet(DatePickerDialog view, int year, int monthOfYear, int dayOfMonth) {
-        int month= monthOfYear+1;
-        String fm=""+month;
-        String fd=""+dayOfMonth;
-        if(month<10){
-            fm ="0"+month;
+        int month = monthOfYear + 1;
+        String fm = "" + month;
+        String fd = "" + dayOfMonth;
+        if (month < 10) {
+            fm = "0" + month;
         }
-        if (dayOfMonth<10){
-            fd="0"+dayOfMonth;
+        if (dayOfMonth < 10) {
+            fd = "0" + dayOfMonth;
         }
 
-        String date = fm+"/"+fd+"/"+year;
-        if(dateSelection.equals("toDate")){
+        String date = fm + "/" + fd + "/" + year;
+        if (dateSelection.equals("toDate")) {
             text_todate.setText(date);
-        }else{
+        } else {
             text_fromdate.setText(date);
         }
     }
+
     public class ItemDecoration extends RecyclerView.ItemDecoration {
 
         private int space;

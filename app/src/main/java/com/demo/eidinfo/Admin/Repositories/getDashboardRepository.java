@@ -1,21 +1,11 @@
 package com.demo.eidinfo.Admin.Repositories;
 
-import android.util.Log;
-
-import com.demo.eidinfo.Admin.Model.Company;
-import com.demo.eidinfo.api.ApiClient;
-import com.demo.eidinfo.api.ApiInterface;
-
-import androidx.lifecycle.MutableLiveData;
-import retrofit2.Call;
-import retrofit2.Callback;
-
 public class getDashboardRepository {
-    ApiInterface apiInterface;
+  /*  ApiInterface apiInterface;
     private MutableLiveData<Company> companyMutableLiveData;
 
     public getDashboardRepository() {
-        this.apiInterface = ApiClient.getClient().create(ApiInterface.class);
+        this.apiInterface = ApiClient.getClient(myApplicationClass.getBaseUrl()).create(ApiInterface.class);
         companyMutableLiveData = new MutableLiveData<>();
     }
 
@@ -47,5 +37,5 @@ public class getDashboardRepository {
     public MutableLiveData<Company> getCompanyMutableLiveData(){
         return companyMutableLiveData;
     }
-
+*/
 }

@@ -9,7 +9,7 @@ import java.util.Locale;
 public class AppURLs {
 
     //public static final String BASE_URL = "http://115.124.123.80:8089/loginservice.asmx/";
-    public static final String BASE_URL = "http://103.240.91.206/testattendance_api/api/loginservice/";
+    public static final String BASE_URL = "http://208.109.231.145:9091/testattendance_api/api/loginservice/";
 
     //"http://115.124.123.80:8089/loginservice.asmx/Login?UserName=admin&Password=sys@dmin"
     /*public static final String LOGIN_API = BASE_URL + "super_admin/index.php/api/login";

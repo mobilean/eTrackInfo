@@ -703,7 +703,7 @@
                         android:layout_gravity="center_vertical"
                         android:layout_weight="8"
                         android:paddingLeft="10dp"
-                        android:text="Home"
+                        android:text="@string/home_menu"
                         android:textColor="@color/black"
                         android:textSize="16sp" />
 
@@ -732,7 +732,7 @@
                         android:layout_gravity="center_vertical"
                         android:layout_weight="8"
                         android:paddingLeft="10dp"
-                        android:text="Device Log"
+                        android:text="@string/devicelog_menu"
                         android:textColor="@color/black"
                         android:textSize="16sp" />
 
@@ -762,7 +762,7 @@
                         android:layout_gravity="center_vertical"
                         android:layout_weight="8"
                         android:paddingLeft="10dp"
-                        android:text="Basic Attendance"
+                        android:text="@string/bsc_attendacne_menu"
                         android:textColor="@color/black"
                         android:textSize="16sp" />
 
@@ -791,12 +791,40 @@
                         android:layout_gravity="center_vertical"
                         android:layout_weight="8"
                         android:paddingLeft="10dp"
-                        android:text="Holiday List"
+                        android:text="@string/holidaylist_btm_menu"
                         android:textColor="@color/black"
                         android:textSize="16sp" />
 
                 </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/layChangePassword"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:layout_marginBottom="5dp"
+                    android:orientation="horizontal"
+                    android:padding="10dp"
+                    android:weightSum="10">
 
+                    <ImageView
+                        android:layout_width="0dp"
+                        android:layout_height="25dp"
+                        android:layout_gravity="center"
+                        android:layout_weight="2"
+                        android:src="@drawable/padlock" />
+
+                    <TextView
+                        android:id="@+id/textChangePassword"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_vertical"
+                        android:layout_weight="8"
+                        android:paddingLeft="10dp"
+                        android:text="@string/change_password_menu"
+                        android:textColor="@color/black"
+                        android:textSize="16sp" />
+
+                </LinearLayout>
                 <LinearLayout
                     android:id="@+id/laylogout"
                     android:layout_width="match_parent"
@@ -821,7 +849,7 @@
                         android:layout_gravity="center_vertical"
                         android:layout_weight="8"
                         android:paddingLeft="10dp"
-                        android:text="@string/menu_log_out"
+                        android:text="@string/log_out_menu"
                         android:textColor="@color/black"
                         android:textSize="16sp" />
 

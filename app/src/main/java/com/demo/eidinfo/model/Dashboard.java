@@ -1,14 +1,26 @@
 package com.demo.eidinfo.model;
 
+import com.google.gson.annotations.SerializedName;
+
 import java.util.List;
 
 public class Dashboard {
+    @SerializedName("PresentDays")
     private String PresentDays;
 
     private List<BirthdayList> BirthdayList;
 
     private String AbsentDays;
     private String MobilePunches;
+    private Boolean QRCodeScan;
+
+    public Boolean getQRCodeScan() {
+        return QRCodeScan;
+    }
+
+    public void setQRCodeScan(Boolean QRCodeScan) {
+        this.QRCodeScan = QRCodeScan;
+    }
 
     public String getMobilePunches() {
         return MobilePunches;

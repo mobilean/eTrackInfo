@@ -1,12 +1,6 @@
 package com.demo.eidinfo.Admin;
 
-import androidx.appcompat.app.ActionBarDrawerToggle;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
-import androidx.core.view.GravityCompat;
-import androidx.drawerlayout.widget.DrawerLayout;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
+import static com.demo.eidinfo.AppURLs.PREFS_NAME;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -18,14 +12,20 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.ActionBarDrawerToggle;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
+import androidx.core.view.GravityCompat;
+import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
+
 import com.demo.eidinfo.Admin.View.AdminDeviceLogfragment;
 import com.demo.eidinfo.Admin.View.AdminHomeFragment;
-import com.demo.eidinfo.ItemOneFragment;
 import com.demo.eidinfo.LoginActivity;
+import com.demo.eidinfo.MyApplicationClass;
 import com.demo.eidinfo.R;
 import com.google.android.material.navigation.NavigationView;
-
-import static com.demo.eidinfo.AppURLs.PREFS_NAME;
 
 public class AdminMainActivity extends AppCompatActivity {
     NavigationView navForHome;
@@ -37,6 +37,8 @@ public class AdminMainActivity extends AppCompatActivity {
     DrawerLayout drawer;
     Bundle bundle;
     LinearLayout linearLayoutLogout,layHome,layDeviceLog;
+    MyApplicationClass myApplicationClass;
+    String base_url;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -45,10 +47,13 @@ public class AdminMainActivity extends AppCompatActivity {
         mToolbar = findViewById(R.id.toolbar);
         navForHome = findViewById(R.id.nav_view_for_homepage);
         navigationView = (NavigationView) findViewById(R.id.parent_nav_view);
-
-        textViewTitle = mToolbar.findViewById(R.id.txt_header);
-
         SharedPreferences sharedPreferences = getSharedPreferences(PREFS_NAME, 0); // 0 - for private mode
+        textViewTitle = mToolbar.findViewById(R.id.txt_header);
+        myApplicationClass =  (MyApplicationClass) getApplicationContext();
+        Log.e("URLLLLLLLLLL","url  "+myApplicationClass.getBaseUrl());
+        base_url = sharedPreferences.getString("base_url","");
+        Log.e("URLLLLLLLLLL","try catch  "+base_url);
+        myApplicationClass.setBaseUrl(base_url);
         user_id = sharedPreferences.getString("user_id", "");
         first_name = sharedPreferences.getString("first_name", "");
         last_name = sharedPreferences.getString("last_name", "");
@@ -111,10 +116,10 @@ public class AdminMainActivity extends AppCompatActivity {
 
         switch (itemId) {
             case 0:
-                loadFragment(new AdminHomeFragment(), "");
+                loadFragment(new AdminHomeFragment(base_url), "");
                 break;
             case 1:
-                loadFragment(new AdminDeviceLogfragment(), "");
+                loadFragment(new AdminDeviceLogfragment(base_url), "");
                 break;
         }
 

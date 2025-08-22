@@ -22,7 +22,7 @@
             android:layout_height="wrap_content"
             android:layout_centerHorizontal="true"
             android:gravity="center"
-            android:src="@drawable/logo1" />
+            android:src="@drawable/logo1oldoldold" />
 
         <!--<ImageView
             android:id="@+id/imageView"

@@ -58,8 +58,18 @@ public class DeviceLogfragment extends Fragment implements DatePickerDialog.OnDa
     Button btn_submit;
     SharedPreferences sharedPreferences;
     LinearLayout layout;
+    //MyApplicationClass myApplicationClass = (MyApplicationClass) getActivity().getApplicationContext();
+    static String base_url;
+
+    public DeviceLogfragment() {
+    }
+
+    public DeviceLogfragment(String base_url) {
+        this.base_url = base_url;
+    }
+
     public static ItemTwoFragment newInstance() {
-        ItemTwoFragment fragment = new ItemTwoFragment();
+        ItemTwoFragment fragment = new ItemTwoFragment(base_url);
         return fragment;
     }
 
@@ -72,7 +82,11 @@ public class DeviceLogfragment extends Fragment implements DatePickerDialog.OnDa
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         final View view = inflater.inflate(R.layout.layout_devicelog, container, false);
-        apiInterface = ApiClient.getClient().create(ApiInterface.class);
+        MyApplicationClass myApplicationClass =  (MyApplicationClass) requireContext().getApplicationContext();
+        base_url = myApplicationClass.getBaseUrl();
+        Log.e("baseUrl baseUrl baseUrl baseUrl ", "User " + base_url);
+
+        apiInterface = ApiClient.getClient(base_url).create(ApiInterface.class);
         sharedPreferences = getActivity().getSharedPreferences(AppURLs.PREFS_NAME, 0); // 0 - for private mode
         user_id = sharedPreferences.getString("user_id", "");
         companyId = sharedPreferences.getString("companyId", "");
@@ -129,10 +143,10 @@ public class DeviceLogfragment extends Fragment implements DatePickerDialog.OnDa
                     if(text_todate.getText().toString().length()>0){
                         getAttendance();
                     }else{
-                        Toast.makeText(getActivity(), "Please select To date.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(getActivity(), getText(R.string.alert_to_date_mr), Toast.LENGTH_SHORT).show();
                     }
                 }else {
-                    Toast.makeText(getActivity(), "Please select From date.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getActivity(), getText(R.string.alert_from_date_mr), Toast.LENGTH_SHORT).show();
                 }
 
             }
@@ -167,7 +181,7 @@ public class DeviceLogfragment extends Fragment implements DatePickerDialog.OnDa
                        layout.setVisibility(View.GONE);
                    }
                }else{
-                   Toast.makeText(getContext(), "Past data not present.", Toast.LENGTH_SHORT).show();
+                   Toast.makeText(getContext(), getText(R.string.nodata_found_mr), Toast.LENGTH_SHORT).show();
                }
             }
 

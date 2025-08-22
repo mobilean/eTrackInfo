@@ -1,5 +1,7 @@
 package com.demo.eidinfo;
 
+import static com.demo.eidinfo.BasicAttendanceFragment.base_url;
+
 import android.content.SharedPreferences;
 import android.graphics.Rect;
 import android.os.Bundle;
@@ -58,11 +60,19 @@ public class ItemTwoFragment extends Fragment implements DatePickerDialog.OnDate
     Button btn_submit;
     SharedPreferences sharedPreferences;
     LinearLayout layout;
+//    MyApplicationClass myApplicationClass = (MyApplicationClass) getActivity().getApplicationContext();
     public static ItemTwoFragment newInstance() {
-        ItemTwoFragment fragment = new ItemTwoFragment();
+        ItemTwoFragment fragment = new ItemTwoFragment(base_url);
         return fragment;
     }
 
+    public ItemTwoFragment() {
+    }
+
+    String baseUrl;
+    public ItemTwoFragment(String baseUrl) {
+        this.baseUrl = baseUrl;
+    }
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -72,7 +82,13 @@ public class ItemTwoFragment extends Fragment implements DatePickerDialog.OnDate
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         final View view = inflater.inflate(R.layout.fragment_two, container, false);
-        apiInterface = ApiClient.getClient().create(ApiInterface.class);
+
+        MyApplicationClass myApplicationClass =  (MyApplicationClass) requireContext().getApplicationContext();
+        baseUrl = myApplicationClass.getBaseUrl();
+        Log.e("baseUrl baseUrl baseUrl baseUrl ", "User " + baseUrl);
+
+
+        apiInterface = ApiClient.getClient(baseUrl).create(ApiInterface.class);
         sharedPreferences = getActivity().getSharedPreferences(AppURLs.PREFS_NAME, 0); // 0 - for private mode
         user_id = sharedPreferences.getString("user_id", "");
         companyId = sharedPreferences.getString("companyId", "");
@@ -143,10 +159,10 @@ public class ItemTwoFragment extends Fragment implements DatePickerDialog.OnDate
                     if(text_todate.getText().toString().length()>0){
                         getAttendance();
                     }else{
-                        Toast.makeText(getActivity(), "Please select To date.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(getActivity(), getText(R.string.alert_to_date_mr), Toast.LENGTH_SHORT).show();
                     }
                 }else {
-                    Toast.makeText(getActivity(), "Please select From date.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getActivity(), getText(R.string.alert_from_date_mr), Toast.LENGTH_SHORT).show();
                 }
 
             }
@@ -156,43 +172,46 @@ public class ItemTwoFragment extends Fragment implements DatePickerDialog.OnDate
     }
 
     private void getAttendance() {
-        progressBar.setVisibility(View.VISIBLE);
-        Log.e("Todays Date ",""+text_fromdate.getText().toString());
-        Log.e("user_id ",""+user_id);
-        Log.e("leaveTypeId ",""+text_todate.getText().toString());
-        Call<AttendaceData> call = apiInterface.getAttendance(text_fromdate.getText().toString(),text_todate.getText().toString(),user_id);
-        call.enqueue(new Callback<AttendaceData>() {
-            @Override
-            public void onResponse(Call<AttendaceData> call, Response<AttendaceData> response) {
-                progressBar.setVisibility(View.GONE);
-               //
-                //
-                // Log.e("REsponse ","e "+response.body().size());
-                assert response.body() != null;
-                if(response.body().getStatus()) {
-                    AttendaceData attendaceData = response.body();
-                    List<AttendanceVmlist> attendanceVmlists = attendaceData.getData();
+        if(InternetConnection.checkConnection(getContext())) {
+            progressBar.setVisibility(View.VISIBLE);
+            Log.e("Todays Date ", "" + text_fromdate.getText().toString());
+            Log.e("user_id ", "" + user_id);
+            Log.e("leaveTypeId ", "" + text_todate.getText().toString());
+            Call<AttendaceData> call = apiInterface.getAttendance(text_fromdate.getText().toString(), text_todate.getText().toString(), user_id);
+            call.enqueue(new Callback<AttendaceData>() {
+                @Override
+                public void onResponse(Call<AttendaceData> call, Response<AttendaceData> response) {
                     progressBar.setVisibility(View.GONE);
-                    layout.setVisibility(View.VISIBLE);
-                    attendanceAdapter = new AttendanceAdapter(getActivity(), attendanceVmlists);
-                    recyclerView.setAdapter(attendanceAdapter);
-                    attendanceAdapter.notifyDataSetChanged();
-                }else{
-                    progressBar.setVisibility(View.GONE);
-                    Toast.makeText(getActivity(), ""+response.body().getMessage(), Toast.LENGTH_SHORT).show();
+                    //
+                    //
+                    // Log.e("REsponse ","e "+response.body().size());
+                    assert response.body() != null;
+                    if (response.body().getStatus()) {
+                        AttendaceData attendaceData = response.body();
+                        List<AttendanceVmlist> attendanceVmlists = attendaceData.getData();
+                        progressBar.setVisibility(View.GONE);
+                        layout.setVisibility(View.VISIBLE);
+                        attendanceAdapter = new AttendanceAdapter(getActivity(), attendanceVmlists);
+                        recyclerView.setAdapter(attendanceAdapter);
+                        attendanceAdapter.notifyDataSetChanged();
+                    } else {
+                        progressBar.setVisibility(View.GONE);
+                        Toast.makeText(getActivity(), "" + response.body().getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+
                 }
 
-            }
+                @Override
+                public void onFailure(Call<AttendaceData> call, Throwable t) {
+                    Log.i("FeedError", "Error: " + t.toString());
+                    progressBar.setVisibility(View.GONE);
+                }
 
-            @Override
-            public void onFailure(Call<AttendaceData> call, Throwable t) {
-                Log.i("FeedError", "Error: " + t.toString());
-                progressBar.setVisibility(View.GONE);
-            }
+            });
 
-        });
-
-
+        }else{
+            InternetConnectionDialog.showNoInternetDialog(getContext());
+        }
     }
 
 

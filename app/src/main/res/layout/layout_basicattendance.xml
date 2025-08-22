@@ -208,7 +208,7 @@
                     android:layout_height="45dp"
                     android:background="@drawable/edittext_bg"
                     android:gravity="center|left"
-                    android:hint="Select From date"
+                    android:hint="@string/from_date_mr"
                     android:padding="10dp"
                     android:textColor="@color/black"
                     android:textSize="16dp" />
@@ -228,7 +228,7 @@
                     android:layout_height="45dp"
                     android:background="@drawable/edittext_bg"
                     android:gravity="center|left"
-                    android:hint="Select To date"
+                    android:hint="@string/to_date_mr"
                     android:padding="10dp"
                     android:textColor="@color/black"
                     android:textSize="16dp" />
@@ -243,7 +243,7 @@
             android:background="@color/icon"
             android:paddingLeft="5dp"
             android:paddingRight="5dp"
-            android:text="Submit"
+            android:text="@string/submit_mr"
             android:textColor="@color/white" />
     </LinearLayout>
 
@@ -267,7 +267,7 @@
         android:layout_marginLeft="@dimen/margin_10"
         android:layout_marginRight="@dimen/margin_10"
         android:gravity="center"
-        android:text="No Data Found"
+        android:text="@string/nodata_found_mr"
         android:textColor="@color/blackLight1"
         android:visibility="gone" />
 
@@ -286,7 +286,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/margin_10"
         android:gravity="center"
-        android:text="Attendance"
+        android:text="@string/bsc_attendacne_menu"
         android:textColor="@color/color4"
         android:textSize="@dimen/margin_20" />
 
